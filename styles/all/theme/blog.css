@@ -36,3 +36,15 @@
 .vinny-blog-readmore {
 	margin-top: 10px;
 }
+
+.vinny-blog-comments {
+	margin-top: 16px;
+}
+
+.vinny-blog-comment-pending {
+	border-left: 3px solid #d31141;
+}
+
+.vinny-blog-comment-notice {
+	margin-bottom: 10px;
+}

@@ -1,0 +1,75 @@
+{% INCLUDE 'overall_header.html' %}
+
+<h1>{{ lang('ACP_BLOG_COMMENTS') }}</h1>
+<p>{{ lang('ACP_BLOG_COMMENTS_EXPLAIN') }}</p>
+
+<fieldset class="quick">
+	<a class="{% if FILTER_STATUS == 'pending' %}button1{% else %}button2{% endif %}" href="{{ U_FILTER_PENDING }}">{{ lang('ACP_BLOG_STATUS_PENDING') }} ({{ PENDING_COUNT }})</a>
+	<a class="{% if FILTER_STATUS == 'approved' %}button1{% else %}button2{% endif %}" href="{{ U_FILTER_APPROVED }}">{{ lang('ACP_BLOG_STATUS_APPROVED') }} ({{ APPROVED_COUNT }})</a>
+	<a class="{% if FILTER_STATUS == 'rejected' %}button1{% else %}button2{% endif %}" href="{{ U_FILTER_REJECTED }}">{{ lang('ACP_BLOG_STATUS_REJECTED') }} ({{ REJECTED_COUNT }})</a>
+	<a class="{% if FILTER_STATUS == 'all' %}button1{% else %}button2{% endif %}" href="{{ U_FILTER_ALL }}">{{ lang('ACP_BLOG_STATUS_ALL') }} ({{ ALL_COUNT }})</a>
+</fieldset>
+
+{% if loops.pagination|length %}
+	<div class="pagination">
+		{% INCLUDE 'pagination.html' %}
+	</div>
+{% endif %}
+
+<table class="table1 zebra-table">
+	<thead>
+		<tr>
+			<th>{{ lang('ACP_BLOG_COMMENT_AUTHOR') }}</th>
+			<th>{{ lang('ACP_BLOG_COMMENT_CONTENT') }}</th>
+			<th>{{ lang('ACP_BLOG_COMMENT_POST') }}</th>
+			<th>{{ lang('ACP_BLOG_POST_STATUS') }}</th>
+			<th>{{ lang('ACP_BLOG_POST_DATE') }}</th>
+			<th>{{ lang('ACTION') }}</th>
+		</tr>
+	</thead>
+	<tbody>
+		{% for comment in loops.comments %}
+			<tr>
+				<td>
+					{{ comment.AUTHOR_FULL|raw }}<br />
+					<span>{{ comment.AUTHOR_IP }}</span>
+				</td>
+				<td>{{ comment.TEXT|raw }}</td>
+				<td>{{ comment.POST_TITLE }}</td>
+				<td>
+					{% if comment.S_PENDING %}
+						{{ lang('ACP_BLOG_STATUS_PENDING') }}
+					{% elseif comment.S_APPROVED %}
+						{{ lang('ACP_BLOG_STATUS_APPROVED') }}
+					{% else %}
+						{{ lang('ACP_BLOG_STATUS_REJECTED') }}
+					{% endif %}
+				</td>
+				<td>{{ comment.DATE }}</td>
+				<td class="actions">
+					{% if not comment.S_APPROVED %}
+						<a href="{{ comment.U_APPROVE }}">{{ lang('ACP_BLOG_APPROVE') }}</a>
+					{% endif %}
+					{% if not comment.S_REJECTED %}
+						{% if not comment.S_APPROVED %} &bull; {% endif %}
+						<a href="{{ comment.U_REJECT }}">{{ lang('ACP_BLOG_REJECT') }}</a>
+					{% endif %}
+					&bull;
+					<a href="{{ comment.U_DELETE }}">{{ lang('DELETE') }}</a>
+				</td>
+			</tr>
+		{% else %}
+			<tr>
+				<td colspan="6" class="centered">{{ lang('ACP_BLOG_NO_COMMENTS') }}</td>
+			</tr>
+		{% endfor %}
+	</tbody>
+</table>
+
+{% if loops.pagination|length %}
+	<div class="pagination">
+		{% INCLUDE 'pagination.html' %}
+	</div>
+{% endif %}
+
+{% INCLUDE 'overall_footer.html' %}

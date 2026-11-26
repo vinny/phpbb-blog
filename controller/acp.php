@@ -13,15 +13,18 @@ namespace vinny\blog\controller;
 use phpbb\config\config;
 use phpbb\language\language;
 use phpbb\log\log_interface;
+use phpbb\notification\manager as notification_manager;
 use phpbb\pagination;
 use phpbb\request\request_interface;
 use phpbb\template\template;
 use phpbb\user;
+use phpbb\user_loader;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use vinny\blog\entity\category as category_entity;
 use vinny\blog\entity\post as post_entity;
 use vinny\blog\ext;
 use vinny\blog\operator\category as category_operator;
+use vinny\blog\operator\comment as comment_operator;
 use vinny\blog\operator\post as post_operator;
 
 /**
@@ -38,6 +41,9 @@ class acp
 	/** @var log_interface */
 	protected $log;
 
+	/** @var notification_manager */
+	protected $notification_manager;
+
 	/** @var pagination */
 	protected $pagination;
 
@@ -50,6 +56,9 @@ class acp
 	/** @var user */
 	protected $user;
 
+	/** @var user_loader */
+	protected $user_loader;
+
 	/** @var ContainerInterface */
 	protected $container;
 
@@ -58,6 +67,9 @@ class acp
 
 	/** @var category_operator */
 	protected $category_operator;
+
+	/** @var comment_operator */
+	protected $comment_operator;
 
 	/** @var string */
 	protected $root_path;
@@ -74,13 +86,16 @@ class acp
 	* @param config $config
 	* @param language $language
 	* @param log_interface $log
+	* @param notification_manager $notification_manager
 	* @param pagination $pagination
 	* @param request_interface $request
 	* @param template $template
 	* @param user $user
+	* @param user_loader $user_loader
 	* @param ContainerInterface $container
 	* @param post_operator $post_operator
 	* @param category_operator $category_operator
+	* @param comment_operator $comment_operator
 	* @param string $root_path
 	* @param string $php_ext
 	*/
@@ -88,13 +103,16 @@ class acp
 		config $config,
 		language $language,
 		log_interface $log,
+		notification_manager $notification_manager,
 		pagination $pagination,
 		request_interface $request,
 		template $template,
 		user $user,
+		user_loader $user_loader,
 		ContainerInterface $container,
 		post_operator $post_operator,
 		category_operator $category_operator,
+		comment_operator $comment_operator,
 		$root_path,
 		$php_ext
 	)
@@ -102,13 +120,16 @@ class acp
 		$this->config = $config;
 		$this->language = $language;
 		$this->log = $log;
+		$this->notification_manager = $notification_manager;
 		$this->pagination = $pagination;
 		$this->request = $request;
 		$this->template = $template;
 		$this->user = $user;
+		$this->user_loader = $user_loader;
 		$this->container = $container;
 		$this->post_operator = $post_operator;
 		$this->category_operator = $category_operator;
+		$this->comment_operator = $comment_operator;
 		$this->root_path = $root_path;
 		$this->php_ext = $php_ext;
 	}
@@ -412,6 +433,7 @@ class acp
 		if (confirm_box(true))
 		{
 			$title = $post->get_title();
+			$this->comment_operator->delete_comments_by_post($post_id);
 			$this->post_operator->delete_post($post_id);
 			$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_ACP_BLOG_POST_DELETED', false, [$title]);
 
@@ -597,5 +619,175 @@ class acp
 				'category_id'	=> $category_id,
 			]));
 		}
+	}
+
+	/**
+	* Manage blog comments (moderation queue, approve, reject, delete).
+	*
+	* @param int $id
+	* @param string $mode
+	* @return void
+	*/
+	public function manage_comments($id, $mode)
+	{
+		$action = $this->request->variable('action', '');
+		$comment_id = $this->request->variable('comment_id', 0);
+		$filter_status = $this->request->variable('status', 'pending');
+
+		if (!in_array($filter_status, ['pending', 'approved', 'rejected', 'all'], true))
+		{
+			$filter_status = 'pending';
+		}
+
+		$back_url = $this->u_action . '&amp;status=' . $filter_status;
+
+		switch ($action)
+		{
+			case 'approve':
+				if (!check_link_hash($this->request->variable('hash', ''), 'acp_blog_comment_' . $comment_id))
+				{
+					trigger_error($this->language->lang('FORM_INVALID') . adm_back_link($back_url), E_USER_WARNING);
+				}
+
+				$comment = $this->comment_operator->approve_comment($comment_id, (int) $this->user->data['user_id']);
+				if (!$comment)
+				{
+					trigger_error($this->language->lang('ACP_BLOG_ERROR_COMMENT_NOT_FOUND') . adm_back_link($back_url), E_USER_WARNING);
+				}
+
+				$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment', [$comment_id]);
+				$post = $this->post_operator->get_post($comment->get_post_id());
+				$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_ACP_BLOG_COMMENT_APPROVED', false, [$post ? $post->get_title() : $comment->get_post_id()]);
+
+				trigger_error($this->language->lang('ACP_BLOG_COMMENT_APPROVED') . adm_back_link($back_url));
+				return;
+
+			case 'reject':
+				if (!check_link_hash($this->request->variable('hash', ''), 'acp_blog_comment_' . $comment_id))
+				{
+					trigger_error($this->language->lang('FORM_INVALID') . adm_back_link($back_url), E_USER_WARNING);
+				}
+
+				$comment = $this->comment_operator->reject_comment($comment_id, (int) $this->user->data['user_id']);
+				if (!$comment)
+				{
+					trigger_error($this->language->lang('ACP_BLOG_ERROR_COMMENT_NOT_FOUND') . adm_back_link($back_url), E_USER_WARNING);
+				}
+
+				$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment', [$comment_id]);
+				$post = $this->post_operator->get_post($comment->get_post_id());
+				$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_ACP_BLOG_COMMENT_REJECTED', false, [$post ? $post->get_title() : $comment->get_post_id()]);
+
+				trigger_error($this->language->lang('ACP_BLOG_COMMENT_REJECTED') . adm_back_link($back_url));
+				return;
+
+			case 'delete':
+				$comment = $this->comment_operator->get_comment($comment_id);
+				if (!$comment)
+				{
+					trigger_error($this->language->lang('ACP_BLOG_ERROR_COMMENT_NOT_FOUND') . adm_back_link($back_url), E_USER_WARNING);
+				}
+
+				if (confirm_box(true))
+				{
+					$post = $this->post_operator->get_post($comment->get_post_id());
+					$this->comment_operator->delete_comment($comment_id);
+					$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment', [$comment_id]);
+					$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_ACP_BLOG_COMMENT_DELETED', false, [$post ? $post->get_title() : $comment->get_post_id()]);
+
+					trigger_error($this->language->lang('ACP_BLOG_COMMENT_DELETED') . adm_back_link($back_url));
+				}
+				else
+				{
+					confirm_box(false, $this->language->lang('ACP_BLOG_CONFIRM_DELETE_COMMENT'), build_hidden_fields([
+						'i'				=> $id,
+						'mode'			=> $mode,
+						'action'		=> 'delete',
+						'comment_id'	=> $comment_id,
+						'status'		=> $filter_status,
+					]));
+				}
+				return;
+		}
+
+		$status_map = [
+			'pending'	=> ext::COMMENT_STATUS_PENDING,
+			'approved'	=> ext::COMMENT_STATUS_APPROVED,
+			'rejected'	=> ext::COMMENT_STATUS_REJECTED,
+		];
+
+		$filters = [];
+		if (isset($status_map[$filter_status]))
+		{
+			$filters['status'] = $status_map[$filter_status];
+		}
+
+		$start = max(0, $this->request->variable('start', 0));
+		$limit = 20;
+
+		$comments = $this->comment_operator->get_comments($filters, $limit, $start, 'DESC');
+		$total_filtered = $this->comment_operator->count_comments($filters);
+
+		$user_ids = [];
+		$post_titles = [];
+		foreach ($comments as $comment)
+		{
+			if ($comment->get_author_id() > 0)
+			{
+				$user_ids[] = $comment->get_author_id();
+			}
+			$pid = $comment->get_post_id();
+			if (!isset($post_titles[$pid]))
+			{
+				$post = $this->post_operator->get_post($pid);
+				$post_titles[$pid] = $post ? $post->get_title() : '#' . $pid;
+			}
+		}
+
+		if (!empty($user_ids))
+		{
+			$this->user_loader->load_users(array_unique($user_ids));
+		}
+
+		foreach ($comments as $comment)
+		{
+			$hash = generate_link_hash('acp_blog_comment_' . $comment->get_id());
+			$author_full = ($comment->get_author_id() > 0 && $comment->get_author_id() !== ANONYMOUS)
+				? $this->user_loader->get_username($comment->get_author_id(), 'full')
+				: $comment->get_author_name();
+
+			$this->template->assign_block_vars('comments', [
+				'ID'			=> $comment->get_id(),
+				'AUTHOR_FULL'	=> $author_full,
+				'AUTHOR_IP'		=> $comment->get_author_ip(),
+				'TEXT'			=> $comment->get_text_for_display(),
+				'POST_TITLE'	=> $post_titles[$comment->get_post_id()],
+				'DATE'			=> $this->user->format_date($comment->get_created_time()),
+				'S_PENDING'		=> $comment->is_pending(),
+				'S_APPROVED'	=> $comment->is_approved(),
+				'S_REJECTED'	=> $comment->is_rejected(),
+				'U_APPROVE'		=> $back_url . '&amp;action=approve&amp;comment_id=' . $comment->get_id() . '&amp;hash=' . $hash,
+				'U_REJECT'		=> $back_url . '&amp;action=reject&amp;comment_id=' . $comment->get_id() . '&amp;hash=' . $hash,
+				'U_DELETE'		=> $back_url . '&amp;action=delete&amp;comment_id=' . $comment->get_id(),
+			]);
+		}
+
+		$this->pagination->generate_template_pagination($back_url, 'pagination', 'start', $total_filtered, $limit, $start);
+
+		$pending_count = $this->comment_operator->count_comments(['status' => ext::COMMENT_STATUS_PENDING]);
+		$approved_count = $this->comment_operator->count_comments(['status' => ext::COMMENT_STATUS_APPROVED]);
+		$rejected_count = $this->comment_operator->count_comments(['status' => ext::COMMENT_STATUS_REJECTED]);
+
+		$this->template->assign_vars([
+			'FILTER_STATUS'		=> $filter_status,
+			'PENDING_COUNT'		=> $pending_count,
+			'APPROVED_COUNT'	=> $approved_count,
+			'REJECTED_COUNT'	=> $rejected_count,
+			'ALL_COUNT'			=> $pending_count + $approved_count + $rejected_count,
+			'U_FILTER_PENDING'	=> $this->u_action . '&amp;status=pending',
+			'U_FILTER_APPROVED'	=> $this->u_action . '&amp;status=approved',
+			'U_FILTER_REJECTED'	=> $this->u_action . '&amp;status=rejected',
+			'U_FILTER_ALL'		=> $this->u_action . '&amp;status=all',
+		]);
 	}
 }

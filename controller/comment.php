@@ -1,0 +1,286 @@
+<?php
+/**
+*
+* Blog extension for the phpBB Forum Software package.
+*
+* @copyright (c) _Vinny_ <https://github.com/vinny>
+* @license GNU General Public License, version 2 (GPL-2.0)
+*
+*/
+
+namespace vinny\blog\controller;
+
+use phpbb\auth\auth;
+use phpbb\config\config;
+use phpbb\controller\helper;
+use phpbb\exception\http_exception;
+use phpbb\language\language;
+use phpbb\log\log_interface;
+use phpbb\notification\manager as notification_manager;
+use phpbb\request\request_interface;
+use phpbb\user;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\Response;
+use vinny\blog\entity\comment as comment_entity;
+use vinny\blog\ext;
+use vinny\blog\operator\comment as comment_operator;
+use vinny\blog\operator\post as post_operator;
+
+/**
+* Blog comment controller
+*/
+class comment
+{
+	/** @var auth */
+	protected $auth;
+
+	/** @var config */
+	protected $config;
+
+	/** @var helper */
+	protected $helper;
+
+	/** @var language */
+	protected $language;
+
+	/** @var log_interface */
+	protected $log;
+
+	/** @var notification_manager */
+	protected $notification_manager;
+
+	/** @var request_interface */
+	protected $request;
+
+	/** @var user */
+	protected $user;
+
+	/** @var ContainerInterface */
+	protected $container;
+
+	/** @var post_operator */
+	protected $post_operator;
+
+	/** @var comment_operator */
+	protected $comment_operator;
+
+	/**
+	* Constructor
+	*
+	* @param auth $auth
+	* @param config $config
+	* @param helper $helper
+	* @param language $language
+	* @param log_interface $log
+	* @param notification_manager $notification_manager
+	* @param request_interface $request
+	* @param user $user
+	* @param ContainerInterface $container
+	* @param post_operator $post_operator
+	* @param comment_operator $comment_operator
+	*/
+	public function __construct(
+		auth $auth,
+		config $config,
+		helper $helper,
+		language $language,
+		log_interface $log,
+		notification_manager $notification_manager,
+		request_interface $request,
+		user $user,
+		ContainerInterface $container,
+		post_operator $post_operator,
+		comment_operator $comment_operator
+	)
+	{
+		$this->auth = $auth;
+		$this->config = $config;
+		$this->helper = $helper;
+		$this->language = $language;
+		$this->log = $log;
+		$this->notification_manager = $notification_manager;
+		$this->request = $request;
+		$this->user = $user;
+		$this->container = $container;
+		$this->post_operator = $post_operator;
+		$this->comment_operator = $comment_operator;
+	}
+
+	/**
+	* Submit a new comment on a blog post.
+	*
+	* @param string $slug
+	* @throws http_exception
+	* @return Response
+	*/
+	public function add($slug)
+	{
+		if (empty($this->config['vinny_blog_enabled']))
+		{
+			throw new http_exception(404, 'BLOG_DISABLED');
+		}
+
+		if (!$this->auth->acl_get('u_blog_view'))
+		{
+			throw new http_exception(403, 'BLOG_NO_PERMISSION');
+		}
+
+		$post = $this->post_operator->get_post_by_slug($slug);
+		if (!$post || !$post->is_published())
+		{
+			throw new http_exception(404, 'BLOG_POST_NOT_FOUND');
+		}
+
+		if (empty($this->config['vinny_blog_comments_enabled']) || !$post->are_comments_enabled())
+		{
+			throw new http_exception(403, 'BLOG_COMMENTS_DISABLED');
+		}
+
+		if ($post->are_comments_locked())
+		{
+			throw new http_exception(403, 'BLOG_COMMENTS_LOCKED');
+		}
+
+		if (!$this->can_user_comment())
+		{
+			throw new http_exception(403, 'BLOG_COMMENT_NO_PERMISSION');
+		}
+
+		if (!check_form_key('vinny_blog_comment'))
+		{
+			throw new http_exception(400, 'FORM_INVALID');
+		}
+
+		$comment_text = trim($this->request->variable('comment_text', '', true));
+		if ($comment_text === '')
+		{
+			throw new http_exception(400, 'BLOG_COMMENT_EMPTY');
+		}
+
+		$needs_approval = !empty($this->config['vinny_blog_comments_approval'])
+			&& !$this->auth->acl_get('u_blog_comment_noapprove')
+			&& !$this->auth->acl_get('m_blog_comment')
+			&& !$this->auth->acl_get('a_blog');
+
+		$status = $needs_approval ? ext::COMMENT_STATUS_PENDING : ext::COMMENT_STATUS_APPROVED;
+
+		/** @var comment_entity $comment */
+		$comment = $this->container->get('vinny.blog.entity.comment');
+		$comment->set_post_id($post->get_id())
+			->set_author_id((int) $this->user->data['user_id'])
+			->set_author_name($this->user->data['username'])
+			->set_author_ip($this->user->ip)
+			->set_text($comment_text, true, true, true)
+			->set_status($status);
+
+		if (!$needs_approval)
+		{
+			$comment->set_approved_by((int) $this->user->data['user_id']);
+		}
+
+		$this->comment_operator->add_comment($comment);
+
+		if ($needs_approval)
+		{
+			$this->notification_manager->add_notifications('vinny.blog.notification.type.blog_comment', [
+				'comment_id'	=> $comment->get_id(),
+				'post_id'		=> $post->get_id(),
+				'post_title'	=> $post->get_title(),
+				'post_slug'		=> $post->get_slug(),
+				'author_id'		=> $comment->get_author_id(),
+				'author_name'	=> $comment->get_author_name(),
+			]);
+		}
+
+		$post_url = $this->helper->route('vinny_blog_post', ['slug' => $post->get_slug()]) . '#comments';
+		meta_refresh(3, $post_url);
+
+		$message_key = $needs_approval ? 'BLOG_COMMENT_PENDING' : 'BLOG_COMMENT_ADDED';
+
+		return $this->helper->message($message_key, [
+			'<a href="' . $post_url . '">',
+			'</a>',
+		]);
+	}
+
+	/**
+	* Moderate a comment directly from a post page (approve, reject, or delete).
+	*
+	* @param int $id
+	* @param string $action
+	* @throws http_exception
+	* @return Response
+	*/
+	public function moderate($id, $action)
+	{
+		if (!$this->auth->acl_get('m_blog_comment') && !$this->auth->acl_get('a_blog'))
+		{
+			throw new http_exception(403, 'BLOG_COMMENT_MOD_NO_PERMISSION');
+		}
+
+		$comment_id = (int) $id;
+		$hash = $this->request->variable('hash', '');
+		if (!check_link_hash($hash, 'vinny_blog_comment_' . $comment_id))
+		{
+			throw new http_exception(400, 'FORM_INVALID');
+		}
+
+		$comment = $this->comment_operator->get_comment($comment_id);
+		if (!$comment)
+		{
+			throw new http_exception(404, 'BLOG_COMMENT_NOT_FOUND');
+		}
+
+		$post = $this->post_operator->get_post($comment->get_post_id());
+		$redirect_url = $post
+			? $this->helper->route('vinny_blog_post', ['slug' => $post->get_slug()]) . '#comments'
+			: $this->helper->route('vinny_blog_index');
+
+		switch ($action)
+		{
+			case 'approve':
+				$this->comment_operator->approve_comment($comment_id, (int) $this->user->data['user_id']);
+				$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment', [$comment_id]);
+				$this->log->add('mod', $this->user->data['user_id'], $this->user->ip, 'LOG_BLOG_COMMENT_APPROVED', false, [$post ? $post->get_title() : $comment->get_post_id()]);
+				$message_key = 'BLOG_COMMENT_APPROVED';
+				break;
+
+			case 'reject':
+				$this->comment_operator->reject_comment($comment_id, (int) $this->user->data['user_id']);
+				$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment', [$comment_id]);
+				$this->log->add('mod', $this->user->data['user_id'], $this->user->ip, 'LOG_BLOG_COMMENT_REJECTED', false, [$post ? $post->get_title() : $comment->get_post_id()]);
+				$message_key = 'BLOG_COMMENT_REJECTED';
+				break;
+
+			case 'delete':
+				$this->comment_operator->delete_comment($comment_id);
+				$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment', [$comment_id]);
+				$this->log->add('mod', $this->user->data['user_id'], $this->user->ip, 'LOG_BLOG_COMMENT_DELETED', false, [$post ? $post->get_title() : $comment->get_post_id()]);
+				$message_key = 'BLOG_COMMENT_DELETED';
+				break;
+
+			default:
+				throw new http_exception(400, 'BLOG_INVALID_ACTION');
+		}
+
+		meta_refresh(2, $redirect_url);
+
+		return $this->helper->message($message_key, [
+			'<a href="' . $redirect_url . '">',
+			'</a>',
+		]);
+	}
+
+	/**
+	* Check whether the current user is allowed to post comments.
+	*
+	* @return bool
+	*/
+	protected function can_user_comment()
+	{
+		return $this->user->data['is_registered']
+			&& ($this->auth->acl_get('u_blog_comment')
+				|| $this->auth->acl_get('u_blog_comment_noapprove')
+				|| $this->auth->acl_get('a_blog'));
+	}
+}

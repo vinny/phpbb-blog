@@ -54,6 +54,12 @@ class blog_module
 				$acp_controller->manage_categories($id, $mode);
 				break;
 
+			case 'comments':
+				$this->tpl_name = 'acp_blog_comments';
+				$this->page_title = $language->lang('ACP_BLOG_COMMENTS');
+				$acp_controller->manage_comments($id, $mode);
+				break;
+
 			case 'settings':
 			default:
 				$this->tpl_name = 'acp_blog_settings';

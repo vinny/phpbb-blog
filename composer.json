@@ -1,7 +1,7 @@
 {
 	"name": "vinny/blog",
 	"type": "phpbb-extension",
-	"description": "Adds a blog to phpBB where administrators manage posts and categories from the Admin Control Panel.",
+	"description": "Adds a blog to phpBB where administrators manage posts and categories from the Admin Control Panel, with moderated user comments.",
 	"homepage": "https://github.com/vinny",
 	"version": "1.0.0-dev",
 	"keywords": [

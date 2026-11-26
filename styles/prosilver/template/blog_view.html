@@ -46,6 +46,120 @@
 	</div>
 </article>
 
+<section id="comments" class="vinny-blog-comments">
+	<h3>{{ lang('BLOG_COMMENTS') }} ({{ TOTAL_COMMENTS }})</h3>
+
+	{% if S_COMMENT_MOD and loops.blog_pending_comments|length %}
+		<div class="rules vinny-blog-pending-box">
+			<div class="inner">
+				<strong>{{ lang('BLOG_PENDING_COMMENTS') }}</strong>
+			</div>
+		</div>
+
+		{% for comment in loops.blog_pending_comments %}
+			<div id="comment-{{ comment.ID }}" class="post bg1 vinny-blog-comment vinny-blog-comment-pending">
+				<div class="inner">
+					<div class="postbody vinny-blog-postbody">
+						<ul class="post-buttons">
+							<li>
+								<a href="{{ comment.U_APPROVE }}" class="button button-icon-only" title="{{ lang('BLOG_APPROVE_COMMENT')|e('html_attr') }}">
+									<i class="icon fa-check fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BLOG_APPROVE_COMMENT') }}</span>
+								</a>
+							</li>
+							<li>
+								<a href="{{ comment.U_REJECT }}" class="button button-icon-only" title="{{ lang('BLOG_REJECT_COMMENT')|e('html_attr') }}">
+									<i class="icon fa-ban fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BLOG_REJECT_COMMENT') }}</span>
+								</a>
+							</li>
+							<li>
+								<a href="{{ comment.U_DELETE }}" class="button button-icon-only" title="{{ lang('DELETE')|e('html_attr') }}">
+									<i class="icon fa-times fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('DELETE') }}</span>
+								</a>
+							</li>
+						</ul>
+
+						<p class="author">
+							<span class="badge vinny-blog-badge">{{ lang('BLOG_STATUS_PENDING') }}</span>
+							{{ comment.AUTHOR_FULL|raw }} &raquo; {{ comment.DATE }}
+						</p>
+
+						<div class="content">{{ comment.TEXT|raw }}</div>
+					</div>
+				</div>
+			</div>
+		{% endfor %}
+	{% endif %}
+
+	{% for comment in loops.blog_comments %}
+		<div id="comment-{{ comment.ID }}" class="post {% if loop.index is odd %}bg1{% else %}bg2{% endif %} vinny-blog-comment">
+			<div class="inner">
+				<div class="postbody vinny-blog-postbody">
+					{% if S_COMMENT_MOD %}
+						<ul class="post-buttons">
+							<li>
+								<a href="{{ comment.U_REJECT }}" class="button button-icon-only" title="{{ lang('BLOG_REJECT_COMMENT')|e('html_attr') }}">
+									<i class="icon fa-ban fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BLOG_REJECT_COMMENT') }}</span>
+								</a>
+							</li>
+							<li>
+								<a href="{{ comment.U_DELETE }}" class="button button-icon-only" title="{{ lang('DELETE')|e('html_attr') }}">
+									<i class="icon fa-times fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('DELETE') }}</span>
+								</a>
+							</li>
+						</ul>
+					{% endif %}
+
+					<p class="author">
+						<i class="icon fa-comment-o fa-fw" aria-hidden="true"></i>
+						{{ comment.AUTHOR_FULL|raw }} &raquo; {{ comment.DATE }}
+					</p>
+
+					<div class="content">{{ comment.TEXT|raw }}</div>
+				</div>
+			</div>
+		</div>
+	{% else %}
+		<div class="panel">
+			<div class="inner">
+				<p>{{ lang('BLOG_NO_COMMENTS') }}</p>
+			</div>
+		</div>
+	{% endfor %}
+
+	{% if loops.pagination|length %}
+		<div class="action-bar bar-bottom">
+			<div class="pagination">
+				{{ TOTAL_COMMENTS }}
+				{% INCLUDE 'pagination.html' %}
+			</div>
+		</div>
+	{% endif %}
+
+	{% if S_COMMENTS_ENABLED %}
+		{% if S_COMMENTS_LOCKED %}
+			<div class="panel">
+				<div class="inner">
+					<p>{{ lang('BLOG_COMMENTS_LOCKED') }}</p>
+				</div>
+			</div>
+		{% elseif S_CAN_COMMENT %}
+			{% INCLUDE '@vinny_blog/blog_comment_form.html' %}
+		{% elseif not S_USER_LOGGED_IN %}
+			<div class="panel">
+				<div class="inner">
+					<p>{{ lang('BLOG_LOGIN_TO_COMMENT') }}</p>
+				</div>
+			</div>
+		{% endif %}
+	{% else %}
+		<div class="panel">
+			<div class="inner">
+				<p>{{ lang('BLOG_COMMENTS_DISABLED') }}</p>
+			</div>
+		</div>
+	{% endif %}
+</section>
+
 <div class="action-bar bar-bottom">
 	<a href="{{ U_BLOG_INDEX }}" class="button">
 		<i class="icon fa-angle-left fa-fw" aria-hidden="true"></i>

@@ -9,6 +9,8 @@ Blog adds a publishing section to your phpBB board where administrators create a
 
 - **Admin-managed posts:** Create, edit, pin, and delete posts in the Admin Control Panel with draft and published states.
 - **Categories:** Organize posts into ordered categories with automatic URL slugs and cached post counts.
+- **Moderated comments:** Registered users can comment on posts, with optional global approval, per-post comment toggles and locks, inline moderation for moderators, and an ACP moderation queue.
+- **Moderation notifications:** Native phpBB notifications alert moderators and administrators when new comments wait for approval.
 - **phpBB text formatting:** Write post content using BBCode, smilies, and automatic links, with optional custom excerpts and featured image URLs.
 - **Prosilver frontend:** Browse the paginated blog index (`/blog`), filter by category (`/blog/category/{slug}`), and read individual posts (`/blog/{slug}`) using standard Prosilver markup.
 - **Navigation and Who is Online:** Adds a link to the board navigation bar and shows when users are viewing the blog.
@@ -36,6 +38,7 @@ After enabling the extension, open **Extensions** > **Blog** in the Admin Contro
 - **Settings:** Enable or disable the blog, change the title and description, set posts per page, and configure comment options.
 - **Manage posts:** Add, edit, or remove blog posts.
 - **Manage categories:** Create, reorder, or remove post categories.
+- **Moderate comments:** Filter comments by status (pending, approved, rejected, or all) and approve, reject, or delete them.
 
 ## Permissions
 

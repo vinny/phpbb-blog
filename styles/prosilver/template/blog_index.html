@@ -61,6 +61,9 @@
 						&bull;
 						<a href="{{ post.U_CATEGORY }}">{{ post.CATEGORY_NAME }}</a>
 					{% endif %}
+					&bull;
+					<i class="icon fa-comments-o fa-fw" aria-hidden="true"></i>
+					{{ post.COMMENT_COUNT }}
 				</p>
 
 				{% if post.FEATURED_IMAGE %}

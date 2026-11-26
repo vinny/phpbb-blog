@@ -1,0 +1,23 @@
+<div class="panel vinny-blog-comment-form">
+	<div class="inner">
+		<h3>{{ lang('BLOG_LEAVE_COMMENT') }}</h3>
+
+		{% if S_COMMENT_NEEDS_APPROVAL %}
+			<p class="vinny-blog-comment-notice">{{ lang('BLOG_COMMENT_APPROVAL_NOTICE') }}</p>
+		{% endif %}
+
+		<form id="vinny_blog_comment_form" method="post" action="{{ U_COMMENT_ACTION }}">
+			<fieldset class="fields1">
+				<div>
+					<label for="comment_text">{{ lang('BLOG_COMMENT_LABEL') }}{{ lang('COLON') }}</label>
+					<textarea name="comment_text" id="comment_text" rows="5" cols="76" class="inputbox" required="required"></textarea>
+				</div>
+			</fieldset>
+
+			<fieldset class="submit-buttons">
+				<input type="submit" name="submit" value="{{ lang('BLOG_SUBMIT_COMMENT') }}" class="button1" />
+				{{ S_FORM_TOKEN }}
+			</fieldset>
+		</form>
+	</div>
+</div>

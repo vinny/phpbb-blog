@@ -33,6 +33,11 @@ class blog_info
 					'auth'	=> 'ext_vinny/blog && acl_a_blog',
 					'cat'	=> ['ACP_BLOG_TITLE'],
 				],
+				'comments'		=> [
+					'title'	=> 'ACP_BLOG_COMMENTS',
+					'auth'	=> 'ext_vinny/blog && acl_a_blog',
+					'cat'	=> ['ACP_BLOG_TITLE'],
+				],
 			],
 		];
 	}

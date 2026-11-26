@@ -16,3 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Prosilver frontend pages for the blog index, category filtering, and single post view, including pagination, breadcrumbs, navbar link, and Who is Online integration.
 - English language files (`common`, `acp_blog`, `info_acp_blog`, `permissions_blog`).
 - Initial project documentation (`README.md` and `CHANGELOG.md`).
+- Comment system (`blog_comments` schema migration, `entity\comment`, `operator\comment`, and `controller\comment`) with pending, approved, and rejected states.
+- ACP comment moderation queue (`Moderate comments`) with status filters, approve/reject/delete actions, and inline moderation controls on post pages.
+- Native phpBB notification type (`blog_comment`) alerting moderators and administrators when new comments wait for approval, with `ext.php` lifecycle hooks.
+- Prosilver comment list, comment submission form, approval notices, and comment count display.

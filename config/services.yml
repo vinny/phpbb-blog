@@ -17,6 +17,13 @@ services:
             - '@dbal.conn'
             - '%vinny.blog.tables.categories%'
 
+    vinny.blog.entity.comment:
+        class: vinny\blog\entity\comment
+        shared: false
+        arguments:
+            - '@dbal.conn'
+            - '%vinny.blog.tables.comments%'
+
     vinny.blog.operator.post:
         class: vinny\blog\operator\post
         arguments:
@@ -35,6 +42,24 @@ services:
             - '%vinny.blog.tables.categories%'
             - '%vinny.blog.tables.posts%'
 
+    vinny.blog.operator.comment:
+        class: vinny\blog\operator\comment
+        arguments:
+            - '@service_container'
+            - '@dbal.conn'
+            - '%vinny.blog.tables.comments%'
+            - '%vinny.blog.tables.posts%'
+
+    vinny.blog.notification.type.blog_comment:
+        class: vinny\blog\notification\type\blog_comment
+        shared: false
+        parent: notification.type.base
+        tags:
+            - { name: notification.type }
+        calls:
+            - ['set_helper', ['@controller.helper']]
+            - ['set_user_loader', ['@user_loader']]
+
     vinny.blog.controller.main:
         class: vinny\blog\controller\main
         arguments:
@@ -49,6 +74,22 @@ services:
             - '@user_loader'
             - '@vinny.blog.operator.post'
             - '@vinny.blog.operator.category'
+            - '@vinny.blog.operator.comment'
+
+    vinny.blog.controller.comment:
+        class: vinny\blog\controller\comment
+        arguments:
+            - '@auth'
+            - '@config'
+            - '@controller.helper'
+            - '@language'
+            - '@log'
+            - '@notification_manager'
+            - '@request'
+            - '@user'
+            - '@service_container'
+            - '@vinny.blog.operator.post'
+            - '@vinny.blog.operator.comment'
 
     vinny.blog.controller.acp:
         class: vinny\blog\controller\acp
@@ -56,13 +97,16 @@ services:
             - '@config'
             - '@language'
             - '@log'
+            - '@notification_manager'
             - '@pagination'
             - '@request'
             - '@template'
             - '@user'
+            - '@user_loader'
             - '@service_container'
             - '@vinny.blog.operator.post'
             - '@vinny.blog.operator.category'
+            - '@vinny.blog.operator.comment'
             - '%core.root_path%'
             - '%core.php_ext%'
 

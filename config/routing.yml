@@ -8,6 +8,20 @@ vinny_blog_category:
     requirements:
         slug: '[a-z0-9-]+'
 
+vinny_blog_comment_moderate:
+    path: /blog/comment/{id}/{action}
+    defaults: { _controller: vinny.blog.controller.comment:moderate }
+    requirements:
+        id: '\d+'
+        action: 'approve|reject|delete'
+
+vinny_blog_comment_add:
+    path: /blog/{slug}/comment
+    defaults: { _controller: vinny.blog.controller.comment:add }
+    methods: [POST]
+    requirements:
+        slug: '[a-z0-9-]+'
+
 vinny_blog_post:
     path: /blog/{slug}
     defaults: { _controller: vinny.blog.controller.main:view }
