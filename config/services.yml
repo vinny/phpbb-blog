@@ -1,0 +1,79 @@
+imports:
+    - { resource: tables.yml }
+
+services:
+    vinny.blog.entity.post:
+        class: vinny\blog\entity\post
+        shared: false
+        arguments:
+            - '@dbal.conn'
+            - '@config'
+            - '%vinny.blog.tables.posts%'
+
+    vinny.blog.entity.category:
+        class: vinny\blog\entity\category
+        shared: false
+        arguments:
+            - '@dbal.conn'
+            - '%vinny.blog.tables.categories%'
+
+    vinny.blog.operator.post:
+        class: vinny\blog\operator\post
+        arguments:
+            - '@service_container'
+            - '@dbal.conn'
+            - '@cache.driver'
+            - '%vinny.blog.tables.posts%'
+            - '%vinny.blog.tables.categories%'
+
+    vinny.blog.operator.category:
+        class: vinny\blog\operator\category
+        arguments:
+            - '@service_container'
+            - '@dbal.conn'
+            - '@cache.driver'
+            - '%vinny.blog.tables.categories%'
+            - '%vinny.blog.tables.posts%'
+
+    vinny.blog.controller.main:
+        class: vinny\blog\controller\main
+        arguments:
+            - '@auth'
+            - '@config'
+            - '@controller.helper'
+            - '@language'
+            - '@pagination'
+            - '@request'
+            - '@template'
+            - '@user'
+            - '@user_loader'
+            - '@vinny.blog.operator.post'
+            - '@vinny.blog.operator.category'
+
+    vinny.blog.controller.acp:
+        class: vinny\blog\controller\acp
+        arguments:
+            - '@config'
+            - '@language'
+            - '@log'
+            - '@pagination'
+            - '@request'
+            - '@template'
+            - '@user'
+            - '@service_container'
+            - '@vinny.blog.operator.post'
+            - '@vinny.blog.operator.category'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+
+    vinny.blog.listener:
+        class: vinny\blog\event\main_listener
+        arguments:
+            - '@auth'
+            - '@config'
+            - '@controller.helper'
+            - '@language'
+            - '@template'
+            - '%core.php_ext%'
+        tags:
+            - { name: event.listener }

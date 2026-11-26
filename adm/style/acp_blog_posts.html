@@ -1,0 +1,171 @@
+{% INCLUDE 'overall_header.html' %}
+
+{% if S_EDIT_POST %}
+	<a href="{{ U_BACK }}" style="float: {{ S_CONTENT_FLOW_END }};">&laquo; {{ lang('BACK') }}</a>
+
+	<h1>{% if S_IS_EDIT %}{{ lang('ACP_BLOG_EDIT_POST') }}{% else %}{{ lang('ACP_BLOG_ADD_POST') }}{% endif %}</h1>
+
+	{% if S_ERROR %}
+		<div class="errorbox">
+			<h3>{{ lang('WARNING') }}</h3>
+			<p>{{ ERROR_MSG|raw }}</p>
+		</div>
+	{% endif %}
+
+	<form id="acp_blog_post_form" method="post" action="{{ U_ACTION }}">
+		<fieldset>
+			<legend>{{ lang('ACP_BLOG_POST_DETAILS') }}</legend>
+
+			<dl>
+				<dt><label for="post_title">{{ lang('ACP_BLOG_POST_TITLE') }}{{ lang('COLON') }}</label></dt>
+				<dd><input type="text" id="post_title" name="post_title" value="{{ POST_TITLE }}" size="60" maxlength="255" required="required" /></dd>
+			</dl>
+
+			<dl>
+				<dt><label for="post_slug">{{ lang('ACP_BLOG_POST_SLUG') }}{{ lang('COLON') }}</label><br /><span>{{ lang('ACP_BLOG_POST_SLUG_EXPLAIN') }}</span></dt>
+				<dd><input type="text" id="post_slug" name="post_slug" value="{{ POST_SLUG }}" size="60" maxlength="255" /></dd>
+			</dl>
+
+			<dl>
+				<dt><label for="category_id">{{ lang('ACP_BLOG_CATEGORY') }}{{ lang('COLON') }}</label></dt>
+				<dd>
+					<select id="category_id" name="category_id">
+						<option value="0">{{ lang('ACP_BLOG_UNCATEGORIZED') }}</option>
+						{% for cat in loops.categories %}
+							<option value="{{ cat.ID }}"{% if cat.S_SELECTED %} selected="selected"{% endif %}>{{ cat.NAME }}</option>
+						{% endfor %}
+					</select>
+				</dd>
+			</dl>
+
+			<dl>
+				<dt><label for="post_content">{{ lang('ACP_BLOG_POST_CONTENT') }}{{ lang('COLON') }}</label><br /><span>{{ lang('ACP_BLOG_POST_CONTENT_EXPLAIN') }}</span></dt>
+				<dd><textarea id="post_content" name="post_content" rows="15" cols="80" required="required">{{ POST_CONTENT }}</textarea></dd>
+			</dl>
+
+			<dl>
+				<dt><label for="post_excerpt">{{ lang('ACP_BLOG_POST_EXCERPT') }}{{ lang('COLON') }}</label><br /><span>{{ lang('ACP_BLOG_POST_EXCERPT_EXPLAIN') }}</span></dt>
+				<dd><textarea id="post_excerpt" name="post_excerpt" rows="3" cols="80">{{ POST_EXCERPT }}</textarea></dd>
+			</dl>
+
+			<dl>
+				<dt><label for="featured_image">{{ lang('ACP_BLOG_FEATURED_IMAGE') }}{{ lang('COLON') }}</label><br /><span>{{ lang('ACP_BLOG_FEATURED_IMAGE_EXPLAIN') }}</span></dt>
+				<dd><input type="text" id="featured_image" name="featured_image" value="{{ FEATURED_IMAGE }}" size="60" maxlength="255" /></dd>
+			</dl>
+		</fieldset>
+
+		<fieldset>
+			<legend>{{ lang('ACP_BLOG_POST_OPTIONS') }}</legend>
+
+			<dl>
+				<dt><label for="post_status">{{ lang('ACP_BLOG_POST_STATUS') }}{{ lang('COLON') }}</label></dt>
+				<dd>
+					<select id="post_status" name="post_status">
+						<option value="1"{% if S_STATUS_PUBLISHED %} selected="selected"{% endif %}>{{ lang('ACP_BLOG_STATUS_PUBLISHED') }}</option>
+						<option value="0"{% if S_STATUS_DRAFT %} selected="selected"{% endif %}>{{ lang('ACP_BLOG_STATUS_DRAFT') }}</option>
+					</select>
+				</dd>
+			</dl>
+
+			<dl>
+				<dt><label for="post_sticky">{{ lang('ACP_BLOG_POST_STICKY') }}{{ lang('COLON') }}</label><br /><span>{{ lang('ACP_BLOG_POST_STICKY_EXPLAIN') }}</span></dt>
+				<dd>
+					<label><input type="radio" class="radio" id="post_sticky" name="post_sticky" value="1"{% if S_POST_STICKY %} checked="checked"{% endif %} /> {{ lang('YES') }}</label>
+					<label><input type="radio" class="radio" name="post_sticky" value="0"{% if not S_POST_STICKY %} checked="checked"{% endif %} /> {{ lang('NO') }}</label>
+				</dd>
+			</dl>
+
+			<dl>
+				<dt><label for="comments_enabled">{{ lang('ACP_BLOG_POST_COMMENTS_ENABLED') }}{{ lang('COLON') }}</label></dt>
+				<dd>
+					<label><input type="radio" class="radio" id="comments_enabled" name="comments_enabled" value="1"{% if S_COMMENTS_ENABLED %} checked="checked"{% endif %} /> {{ lang('YES') }}</label>
+					<label><input type="radio" class="radio" name="comments_enabled" value="0"{% if not S_COMMENTS_ENABLED %} checked="checked"{% endif %} /> {{ lang('NO') }}</label>
+				</dd>
+			</dl>
+
+			<dl>
+				<dt><label for="comments_locked">{{ lang('ACP_BLOG_POST_COMMENTS_LOCKED') }}{{ lang('COLON') }}</label></dt>
+				<dd>
+					<label><input type="radio" class="radio" id="comments_locked" name="comments_locked" value="1"{% if S_COMMENTS_LOCKED %} checked="checked"{% endif %} /> {{ lang('YES') }}</label>
+					<label><input type="radio" class="radio" name="comments_locked" value="0"{% if not S_COMMENTS_LOCKED %} checked="checked"{% endif %} /> {{ lang('NO') }}</label>
+				</dd>
+			</dl>
+
+			<dl>
+				<dt><label>{{ lang('ACP_BLOG_PARSE_OPTIONS') }}{{ lang('COLON') }}</label></dt>
+				<dd>
+					<label><input type="checkbox" class="radio" name="disable_bbcode" value="1"{% if S_DISABLE_BBCODE %} checked="checked"{% endif %} /> {{ lang('DISABLE_BBCODE') }}</label><br />
+					<label><input type="checkbox" class="radio" name="disable_smilies" value="1"{% if S_DISABLE_SMILIES %} checked="checked"{% endif %} /> {{ lang('DISABLE_SMILIES') }}</label><br />
+					<label><input type="checkbox" class="radio" name="disable_magic_url" value="1"{% if S_DISABLE_MAGIC_URL %} checked="checked"{% endif %} /> {{ lang('DISABLE_MAGIC_URL') }}</label>
+				</dd>
+			</dl>
+		</fieldset>
+
+		<fieldset class="submit-buttons">
+			<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />&nbsp;
+			<input class="button2" type="reset" id="reset" name="reset" value="{{ lang('RESET') }}" />
+			{{ S_FORM_TOKEN }}
+		</fieldset>
+	</form>
+{% else %}
+	<h1>{{ lang('ACP_BLOG_POSTS') }}</h1>
+	<p>{{ lang('ACP_BLOG_POSTS_EXPLAIN') }}</p>
+
+	<fieldset class="quick">
+		<a class="button2" href="{{ U_ADD_POST }}">{{ lang('ACP_BLOG_ADD_POST') }}</a>
+	</fieldset>
+
+	{% if loops.pagination|length %}
+		<div class="pagination">
+			{% INCLUDE 'pagination.html' %}
+		</div>
+	{% endif %}
+
+	<table class="table1 zebra-table">
+		<thead>
+			<tr>
+				<th>{{ lang('ACP_BLOG_POST_TITLE') }}</th>
+				<th>{{ lang('ACP_BLOG_CATEGORY') }}</th>
+				<th>{{ lang('ACP_BLOG_POST_STATUS') }}</th>
+				<th>{{ lang('ACP_BLOG_POST_DATE') }}</th>
+				<th>{{ lang('ACTION') }}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for post in loops.posts %}
+				<tr>
+					<td>
+						<strong>{{ post.TITLE }}</strong>
+						{% if post.S_STICKY %} <em>({{ lang('ACP_BLOG_STICKY_BADGE') }})</em>{% endif %}<br />
+						<span>/{{ post.SLUG }}</span>
+					</td>
+					<td>{{ post.CATEGORY }}</td>
+					<td>
+						{% if post.S_PUBLISHED %}
+							{{ lang('ACP_BLOG_STATUS_PUBLISHED') }}
+						{% else %}
+							{{ lang('ACP_BLOG_STATUS_DRAFT') }}
+						{% endif %}
+					</td>
+					<td>{{ post.DATE }}</td>
+					<td class="actions">
+						<a href="{{ post.U_EDIT }}">{{ ICON_EDIT }}</a>
+						<a href="{{ post.U_DELETE }}">{{ ICON_DELETE }}</a>
+					</td>
+				</tr>
+			{% else %}
+				<tr>
+					<td colspan="5" class="centered">{{ lang('ACP_BLOG_NO_POSTS') }}</td>
+				</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+
+	{% if loops.pagination|length %}
+		<div class="pagination">
+			{% INCLUDE 'pagination.html' %}
+		</div>
+	{% endif %}
+{% endif %}
+
+{% INCLUDE 'overall_footer.html' %}

@@ -1,0 +1,38 @@
+/* Minimal scoped styles for vinny/blog (Prosilver-first) */
+
+.vinny-blog-postbody {
+	width: 100%;
+	float: none;
+}
+
+.vinny-blog-cat-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.vinny-blog-cat-list li.active .button {
+	font-weight: 700;
+}
+
+.vinny-blog-featured-image {
+	margin: 10px 0;
+}
+
+.vinny-blog-featured-image img {
+	max-width: 100%;
+	height: auto;
+	border-radius: 4px;
+}
+
+.vinny-blog-badge {
+	vertical-align: middle;
+	margin-left: 6px;
+}
+
+.vinny-blog-readmore {
+	margin-top: 10px;
+}

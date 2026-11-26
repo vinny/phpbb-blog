@@ -1,0 +1,56 @@
+{% INCLUDE 'overall_header.html' %}
+
+{% if S_POST_DRAFT %}
+	<div class="rules">
+		<div class="inner">
+			{{ lang('BLOG_DRAFT_NOTICE') }}
+		</div>
+	</div>
+{% endif %}
+
+<article class="post bg2 vinny-blog-single">
+	<div class="inner">
+		<div class="postbody vinny-blog-postbody">
+			<h2 class="topic-title">
+				{{ POST_TITLE }}
+				{% if S_POST_STICKY %}
+					<span class="badge vinny-blog-badge">{{ lang('BLOG_STICKY') }}</span>
+				{% endif %}
+			</h2>
+
+			<p class="author">
+				<i class="icon fa-clock-o fa-fw" aria-hidden="true"></i>
+				{{ POST_DATE }}
+				&bull;
+				{{ lang('BLOG_POSTED_BY', POST_AUTHOR_FULL)|raw }}
+				{% if POST_CATEGORY_NAME %}
+					&bull;
+					<a href="{{ U_POST_CATEGORY }}">{{ POST_CATEGORY_NAME }}</a>
+				{% endif %}
+				{% if POST_UPDATED %}
+					&bull;
+					{{ lang('BLOG_UPDATED_ON', POST_UPDATED) }}
+				{% endif %}
+			</p>
+
+			{% if POST_FEATURED_IMAGE %}
+				<div class="vinny-blog-featured-image">
+					<img src="{{ POST_FEATURED_IMAGE|e('html_attr') }}" alt="{{ POST_TITLE|e('html_attr') }}" />
+				</div>
+			{% endif %}
+
+			<div class="content">
+				{{ POST_CONTENT|raw }}
+			</div>
+		</div>
+	</div>
+</article>
+
+<div class="action-bar bar-bottom">
+	<a href="{{ U_BLOG_INDEX }}" class="button">
+		<i class="icon fa-angle-left fa-fw" aria-hidden="true"></i>
+		<span>{{ lang('BLOG_BACK_TO_INDEX') }}</span>
+	</a>
+</div>
+
+{% INCLUDE 'overall_footer.html' %}

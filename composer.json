@@ -1,0 +1,31 @@
+{
+	"name": "vinny/blog",
+	"type": "phpbb-extension",
+	"description": "Adds a native, Prosilver-styled blog to phpBB with exclusive ACP management and moderated user comments.",
+	"homepage": "https://github.com/vinny",
+	"version": "1.0.0-dev",
+	"keywords": [
+		"phpbb",
+		"extension",
+		"blog",
+		"articles"
+	],
+	"license": "GPL-2.0-only",
+	"authors": [
+		{
+			"name": "Vinny",
+			"homepage": "https://github.com/vinny",
+			"role": "Developer"
+		}
+	],
+	"require": {
+		"php": ">=7.2.0",
+		"composer/installers": "~1.0"
+	},
+	"extra": {
+		"display-name": "Blog",
+		"soft-require": {
+			"phpbb/phpbb": ">=3.3.0,<4.0.0@dev"
+		}
+	}
+}

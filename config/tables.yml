@@ -1,0 +1,3 @@
+parameters:
+    vinny.blog.tables.posts: '%core.table_prefix%blog_posts'
+    vinny.blog.tables.categories: '%core.table_prefix%blog_categories'

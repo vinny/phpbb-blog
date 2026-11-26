@@ -1,0 +1,94 @@
+<?php
+/**
+*
+* Blog extension for the phpBB Forum Software package.
+*
+* @copyright (c) _Vinny_ <https://github.com/vinny>
+* @license GNU General Public License, version 2 (GPL-2.0)
+*
+*/
+
+if (!defined('IN_PHPBB'))
+{
+	exit;
+}
+
+if (empty($lang) || !is_array($lang))
+{
+	$lang = [];
+}
+
+$lang = array_merge($lang, [
+	'ACP_BLOG_SETTINGS_EXPLAIN'			=> 'Configure general blog options and comment moderation behavior.',
+	'ACP_BLOG_GENERAL_SETTINGS'			=> 'General settings',
+	'ACP_BLOG_COMMENT_SETTINGS'			=> 'Comment settings',
+	'ACP_BLOG_ENABLED'					=> 'Enable blog',
+	'ACP_BLOG_ENABLED_EXPLAIN'			=> 'Make the blog accessible to users with view permission.',
+	'ACP_BLOG_PAGE_TITLE'				=> 'Blog title',
+	'ACP_BLOG_PAGE_TITLE_EXPLAIN'		=> 'Title displayed in the navigation bar and blog header.',
+	'ACP_BLOG_DESCRIPTION'				=> 'Blog description',
+	'ACP_BLOG_DESCRIPTION_EXPLAIN'		=> 'Short description shown at the top of the blog index.',
+	'ACP_BLOG_POSTS_PER_PAGE'			=> 'Posts per page',
+	'ACP_BLOG_POSTS_PER_PAGE_EXPLAIN'	=> 'Number of posts displayed per page (1 to 100).',
+	'ACP_BLOG_COMMENTS_ENABLED'			=> 'Enable comments',
+	'ACP_BLOG_COMMENTS_ENABLED_EXPLAIN'	=> 'Allow users with permission to comment on blog posts.',
+	'ACP_BLOG_COMMENTS_APPROVAL'		=> 'Require comment approval',
+	'ACP_BLOG_COMMENTS_APPROVAL_EXPLAIN'=> 'Hold new comments for moderation before displaying them publicly.',
+	'ACP_BLOG_SETTINGS_SAVED'			=> 'Blog settings have been updated.',
+
+	'ACP_BLOG_ERROR_TITLE_EMPTY'			=> 'Blog title cannot be empty.',
+	'ACP_BLOG_ERROR_POSTS_PER_PAGE'			=> 'Posts per page must be between 1 and 100.',
+	'ACP_BLOG_ERROR_POST_NOT_FOUND'			=> 'The requested post could not be found.',
+	'ACP_BLOG_ERROR_POST_TITLE_EMPTY'		=> 'Post title cannot be empty.',
+	'ACP_BLOG_ERROR_POST_CONTENT_EMPTY'		=> 'Post content cannot be empty.',
+	'ACP_BLOG_ERROR_CATEGORY_NOT_FOUND'		=> 'The requested category could not be found.',
+	'ACP_BLOG_ERROR_CATEGORY_NAME_EMPTY'	=> 'Category name cannot be empty.',
+
+	'ACP_BLOG_POSTS_EXPLAIN'			=> 'Create, edit, and delete blog posts. Only administrators can manage posts.',
+	'ACP_BLOG_ADD_POST'					=> 'Add post',
+	'ACP_BLOG_EDIT_POST'				=> 'Edit post',
+	'ACP_BLOG_POST_DETAILS'				=> 'Post details',
+	'ACP_BLOG_POST_OPTIONS'				=> 'Post options',
+	'ACP_BLOG_POST_TITLE'				=> 'Title',
+	'ACP_BLOG_POST_SLUG'				=> 'URL slug',
+	'ACP_BLOG_POST_SLUG_EXPLAIN'		=> 'Leave blank to generate automatically from the title.',
+	'ACP_BLOG_CATEGORY'					=> 'Category',
+	'ACP_BLOG_UNCATEGORIZED'			=> 'Uncategorized',
+	'ACP_BLOG_POST_CONTENT'				=> 'Content',
+	'ACP_BLOG_POST_CONTENT_EXPLAIN'		=> 'BBCode, smilies, and automatic links are supported.',
+	'ACP_BLOG_POST_EXCERPT'				=> 'Excerpt',
+	'ACP_BLOG_POST_EXCERPT_EXPLAIN'		=> 'Optional summary shown in the post list. Leave blank to generate automatically.',
+	'ACP_BLOG_FEATURED_IMAGE'			=> 'Featured image URL',
+	'ACP_BLOG_FEATURED_IMAGE_EXPLAIN'	=> 'Optional image URL displayed at the top of the post.',
+	'ACP_BLOG_POST_STATUS'				=> 'Status',
+	'ACP_BLOG_STATUS_DRAFT'				=> 'Draft',
+	'ACP_BLOG_STATUS_PUBLISHED'			=> 'Published',
+	'ACP_BLOG_POST_STICKY'				=> 'Pin post',
+	'ACP_BLOG_POST_STICKY_EXPLAIN'		=> 'Keep this post at the top of the blog list.',
+	'ACP_BLOG_STICKY_BADGE'				=> 'Featured',
+	'ACP_BLOG_POST_COMMENTS_ENABLED'	=> 'Allow comments on this post',
+	'ACP_BLOG_POST_COMMENTS_LOCKED'		=> 'Lock comments',
+	'ACP_BLOG_PARSE_OPTIONS'			=> 'Formatting options',
+	'ACP_BLOG_POST_DATE'				=> 'Date',
+	'ACP_BLOG_NO_POSTS'					=> 'No blog posts have been created yet.',
+	'ACP_BLOG_POST_ADDED'				=> 'The blog post has been created.',
+	'ACP_BLOG_POST_UPDATED'				=> 'The blog post has been updated.',
+	'ACP_BLOG_POST_DELETED'				=> 'The blog post has been deleted.',
+	'ACP_BLOG_CONFIRM_DELETE_POST'		=> 'Are you sure you want to delete the post “%s”? This action cannot be undone.',
+
+	'ACP_BLOG_CATEGORIES_EXPLAIN'		=> 'Organize blog posts into categories.',
+	'ACP_BLOG_ADD_CATEGORY'				=> 'Add category',
+	'ACP_BLOG_EDIT_CATEGORY'			=> 'Edit category',
+	'ACP_BLOG_CATEGORY_DETAILS'			=> 'Category details',
+	'ACP_BLOG_CATEGORY_NAME'			=> 'Category name',
+	'ACP_BLOG_CATEGORY_SLUG'			=> 'URL slug',
+	'ACP_BLOG_CATEGORY_SLUG_EXPLAIN'	=> 'Leave blank to generate automatically from the name.',
+	'ACP_BLOG_CATEGORY_DESCRIPTION'		=> 'Description',
+	'ACP_BLOG_CATEGORY_ORDER'			=> 'Display order',
+	'ACP_BLOG_CATEGORY_ORDER_EXPLAIN'	=> 'Lower numbers appear first. Use 0 to append to the end.',
+	'ACP_BLOG_NO_CATEGORIES'			=> 'No categories have been created yet.',
+	'ACP_BLOG_CATEGORY_ADDED'			=> 'The blog category has been created.',
+	'ACP_BLOG_CATEGORY_UPDATED'			=> 'The blog category has been updated.',
+	'ACP_BLOG_CATEGORY_DELETED'			=> 'The blog category has been deleted.',
+	'ACP_BLOG_CONFIRM_DELETE_CATEGORY'	=> 'Are you sure you want to delete the category “%s”? Posts in this category will become uncategorized.',
+]);

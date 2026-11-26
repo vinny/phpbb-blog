@@ -1,0 +1,88 @@
+{% INCLUDE 'overall_header.html' %}
+
+{% if S_EDIT_CATEGORY %}
+	<a href="{{ U_BACK }}" style="float: {{ S_CONTENT_FLOW_END }};">&laquo; {{ lang('BACK') }}</a>
+
+	<h1>{% if S_IS_EDIT %}{{ lang('ACP_BLOG_EDIT_CATEGORY') }}{% else %}{{ lang('ACP_BLOG_ADD_CATEGORY') }}{% endif %}</h1>
+
+	{% if S_ERROR %}
+		<div class="errorbox">
+			<h3>{{ lang('WARNING') }}</h3>
+			<p>{{ ERROR_MSG|raw }}</p>
+		</div>
+	{% endif %}
+
+	<form id="acp_blog_category_form" method="post" action="{{ U_ACTION }}">
+		<fieldset>
+			<legend>{{ lang('ACP_BLOG_CATEGORY_DETAILS') }}</legend>
+
+			<dl>
+				<dt><label for="category_name">{{ lang('ACP_BLOG_CATEGORY_NAME') }}{{ lang('COLON') }}</label></dt>
+				<dd><input type="text" id="category_name" name="category_name" value="{{ CATEGORY_NAME }}" size="40" maxlength="255" required="required" /></dd>
+			</dl>
+
+			<dl>
+				<dt><label for="category_slug">{{ lang('ACP_BLOG_CATEGORY_SLUG') }}{{ lang('COLON') }}</label><br /><span>{{ lang('ACP_BLOG_CATEGORY_SLUG_EXPLAIN') }}</span></dt>
+				<dd><input type="text" id="category_slug" name="category_slug" value="{{ CATEGORY_SLUG }}" size="40" maxlength="255" /></dd>
+			</dl>
+
+			<dl>
+				<dt><label for="category_description">{{ lang('ACP_BLOG_CATEGORY_DESCRIPTION') }}{{ lang('COLON') }}</label></dt>
+				<dd><textarea id="category_description" name="category_description" rows="3" cols="50">{{ CATEGORY_DESCRIPTION }}</textarea></dd>
+			</dl>
+
+			<dl>
+				<dt><label for="category_order">{{ lang('ACP_BLOG_CATEGORY_ORDER') }}{{ lang('COLON') }}</label><br /><span>{{ lang('ACP_BLOG_CATEGORY_ORDER_EXPLAIN') }}</span></dt>
+				<dd><input type="number" id="category_order" name="category_order" value="{{ CATEGORY_ORDER }}" min="0" /></dd>
+			</dl>
+		</fieldset>
+
+		<fieldset class="submit-buttons">
+			<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />&nbsp;
+			<input class="button2" type="reset" id="reset" name="reset" value="{{ lang('RESET') }}" />
+			{{ S_FORM_TOKEN }}
+		</fieldset>
+	</form>
+{% else %}
+	<h1>{{ lang('ACP_BLOG_CATEGORIES') }}</h1>
+	<p>{{ lang('ACP_BLOG_CATEGORIES_EXPLAIN') }}</p>
+
+	<fieldset class="quick">
+		<a class="button2" href="{{ U_ADD_CATEGORY }}">{{ lang('ACP_BLOG_ADD_CATEGORY') }}</a>
+	</fieldset>
+
+	<table class="table1 zebra-table">
+		<thead>
+			<tr>
+				<th>{{ lang('ACP_BLOG_CATEGORY_NAME') }}</th>
+				<th>{{ lang('ACP_BLOG_CATEGORY_SLUG') }}</th>
+				<th>{{ lang('ACP_BLOG_CATEGORY_ORDER') }}</th>
+				<th>{{ lang('ACP_BLOG_POSTS') }}</th>
+				<th>{{ lang('ACTION') }}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for cat in loops.categories %}
+				<tr>
+					<td>
+						<strong>{{ cat.NAME }}</strong>
+						{% if cat.DESCRIPTION %}<br /><span>{{ cat.DESCRIPTION }}</span>{% endif %}
+					</td>
+					<td>{{ cat.SLUG }}</td>
+					<td>{{ cat.ORDER }}</td>
+					<td>{{ cat.POST_COUNT }}</td>
+					<td class="actions">
+						<a href="{{ cat.U_EDIT }}">{{ ICON_EDIT }}</a>
+						<a href="{{ cat.U_DELETE }}">{{ ICON_DELETE }}</a>
+					</td>
+				</tr>
+			{% else %}
+				<tr>
+					<td colspan="5" class="centered">{{ lang('ACP_BLOG_NO_CATEGORIES') }}</td>
+				</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+{% endif %}
+
+{% INCLUDE 'overall_footer.html' %}

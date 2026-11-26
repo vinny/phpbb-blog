@@ -1,0 +1,15 @@
+vinny_blog_index:
+    path: /blog
+    defaults: { _controller: vinny.blog.controller.main:index }
+
+vinny_blog_category:
+    path: /blog/category/{slug}
+    defaults: { _controller: vinny.blog.controller.main:category }
+    requirements:
+        slug: '[a-z0-9-]+'
+
+vinny_blog_post:
+    path: /blog/{slug}
+    defaults: { _controller: vinny.blog.controller.main:view }
+    requirements:
+        slug: '[a-z0-9-]+'

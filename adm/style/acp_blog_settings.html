@@ -1,0 +1,68 @@
+{% INCLUDE 'overall_header.html' %}
+
+<h1>{{ lang('ACP_BLOG_SETTINGS') }}</h1>
+<p>{{ lang('ACP_BLOG_SETTINGS_EXPLAIN') }}</p>
+
+{% if S_ERROR %}
+	<div class="errorbox">
+		<h3>{{ lang('WARNING') }}</h3>
+		<p>{{ ERROR_MSG|raw }}</p>
+	</div>
+{% endif %}
+
+<form id="acp_blog_settings" method="post" action="{{ U_ACTION }}">
+	<fieldset>
+		<legend>{{ lang('ACP_BLOG_GENERAL_SETTINGS') }}</legend>
+
+		<dl>
+			<dt><label for="vinny_blog_enabled">{{ lang('ACP_BLOG_ENABLED') }}{{ lang('COLON') }}</label><br /><span>{{ lang('ACP_BLOG_ENABLED_EXPLAIN') }}</span></dt>
+			<dd>
+				<label><input type="radio" class="radio" id="vinny_blog_enabled" name="vinny_blog_enabled" value="1"{% if VINNY_BLOG_ENABLED %} checked="checked"{% endif %} /> {{ lang('YES') }}</label>
+				<label><input type="radio" class="radio" name="vinny_blog_enabled" value="0"{% if not VINNY_BLOG_ENABLED %} checked="checked"{% endif %} /> {{ lang('NO') }}</label>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="vinny_blog_title">{{ lang('ACP_BLOG_PAGE_TITLE') }}{{ lang('COLON') }}</label><br /><span>{{ lang('ACP_BLOG_PAGE_TITLE_EXPLAIN') }}</span></dt>
+			<dd><input type="text" id="vinny_blog_title" name="vinny_blog_title" value="{{ VINNY_BLOG_TITLE }}" size="40" maxlength="255" /></dd>
+		</dl>
+
+		<dl>
+			<dt><label for="vinny_blog_description">{{ lang('ACP_BLOG_DESCRIPTION') }}{{ lang('COLON') }}</label><br /><span>{{ lang('ACP_BLOG_DESCRIPTION_EXPLAIN') }}</span></dt>
+			<dd><textarea id="vinny_blog_description" name="vinny_blog_description" rows="3" cols="50">{{ VINNY_BLOG_DESCRIPTION }}</textarea></dd>
+		</dl>
+
+		<dl>
+			<dt><label for="vinny_blog_posts_per_page">{{ lang('ACP_BLOG_POSTS_PER_PAGE') }}{{ lang('COLON') }}</label><br /><span>{{ lang('ACP_BLOG_POSTS_PER_PAGE_EXPLAIN') }}</span></dt>
+			<dd><input type="number" id="vinny_blog_posts_per_page" name="vinny_blog_posts_per_page" value="{{ VINNY_BLOG_POSTS_PER_PAGE }}" min="1" max="100" /></dd>
+		</dl>
+	</fieldset>
+
+	<fieldset>
+		<legend>{{ lang('ACP_BLOG_COMMENT_SETTINGS') }}</legend>
+
+		<dl>
+			<dt><label for="vinny_blog_comments_enabled">{{ lang('ACP_BLOG_COMMENTS_ENABLED') }}{{ lang('COLON') }}</label><br /><span>{{ lang('ACP_BLOG_COMMENTS_ENABLED_EXPLAIN') }}</span></dt>
+			<dd>
+				<label><input type="radio" class="radio" id="vinny_blog_comments_enabled" name="vinny_blog_comments_enabled" value="1"{% if VINNY_BLOG_COMMENTS_ENABLED %} checked="checked"{% endif %} /> {{ lang('YES') }}</label>
+				<label><input type="radio" class="radio" name="vinny_blog_comments_enabled" value="0"{% if not VINNY_BLOG_COMMENTS_ENABLED %} checked="checked"{% endif %} /> {{ lang('NO') }}</label>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="vinny_blog_comments_approval">{{ lang('ACP_BLOG_COMMENTS_APPROVAL') }}{{ lang('COLON') }}</label><br /><span>{{ lang('ACP_BLOG_COMMENTS_APPROVAL_EXPLAIN') }}</span></dt>
+			<dd>
+				<label><input type="radio" class="radio" id="vinny_blog_comments_approval" name="vinny_blog_comments_approval" value="1"{% if VINNY_BLOG_COMMENTS_APPROVAL %} checked="checked"{% endif %} /> {{ lang('YES') }}</label>
+				<label><input type="radio" class="radio" name="vinny_blog_comments_approval" value="0"{% if not VINNY_BLOG_COMMENTS_APPROVAL %} checked="checked"{% endif %} /> {{ lang('NO') }}</label>
+			</dd>
+		</dl>
+	</fieldset>
+
+	<fieldset class="submit-buttons">
+		<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />&nbsp;
+		<input class="button2" type="reset" id="reset" name="reset" value="{{ lang('RESET') }}" />
+		{{ S_FORM_TOKEN }}
+	</fieldset>
+</form>
+
+{% INCLUDE 'overall_footer.html' %}
