@@ -1,7 +1,7 @@
 {
 	"name": "vinny/blog",
 	"type": "phpbb-extension",
-	"description": "Adds a native, Prosilver-styled blog to phpBB with exclusive ACP management and moderated user comments.",
+	"description": "Adds a blog to phpBB where administrators manage posts and categories from the Admin Control Panel.",
 	"homepage": "https://github.com/vinny",
 	"version": "1.0.0-dev",
 	"keywords": [

@@ -19,11 +19,11 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, [
-	'ACP_BLOG_SETTINGS_EXPLAIN'			=> 'Configure general blog options and comment moderation behavior.',
+	'ACP_BLOG_SETTINGS_EXPLAIN'			=> 'Configure blog settings and comment options.',
 	'ACP_BLOG_GENERAL_SETTINGS'			=> 'General settings',
 	'ACP_BLOG_COMMENT_SETTINGS'			=> 'Comment settings',
 	'ACP_BLOG_ENABLED'					=> 'Enable blog',
-	'ACP_BLOG_ENABLED_EXPLAIN'			=> 'Make the blog accessible to users with view permission.',
+	'ACP_BLOG_ENABLED_EXPLAIN'			=> 'Show the blog to users who have permission to view it.',
 	'ACP_BLOG_PAGE_TITLE'				=> 'Blog title',
 	'ACP_BLOG_PAGE_TITLE_EXPLAIN'		=> 'Title displayed in the navigation bar and blog header.',
 	'ACP_BLOG_DESCRIPTION'				=> 'Blog description',
