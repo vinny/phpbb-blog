@@ -15,3 +15,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ACP management pages for blog settings, posts, and categories with CSRF protection and admin logging.
 - Prosilver frontend pages for the blog index, category filtering, and single post view, including pagination, breadcrumbs, navbar link, and Who is Online integration.
 - English language files (`common`, `acp_blog`, `info_acp_blog`, `permissions_blog`).
+- Initial project documentation (`README.md` and `CHANGELOG.md`).
