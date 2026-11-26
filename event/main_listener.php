@@ -121,13 +121,17 @@ class main_listener implements EventSubscriberInterface
 	*/
 	public function add_permissions(data $event)
 	{
+		$categories = $event['categories'];
+		$categories['blog'] = 'ACL_CAT_BLOG';
+		$event['categories'] = $categories;
+
 		$permissions = $event['permissions'];
 
-		$permissions['u_blog_view'] = ['lang' => 'ACL_U_BLOG_VIEW', 'cat' => 'misc'];
-		$permissions['u_blog_comment'] = ['lang' => 'ACL_U_BLOG_COMMENT', 'cat' => 'misc'];
-		$permissions['u_blog_comment_noapprove'] = ['lang' => 'ACL_U_BLOG_COMMENT_NOAPPROVE', 'cat' => 'misc'];
-		$permissions['m_blog_comment'] = ['lang' => 'ACL_M_BLOG_COMMENT', 'cat' => 'misc'];
-		$permissions['a_blog'] = ['lang' => 'ACL_A_BLOG', 'cat' => 'misc'];
+		$permissions['u_blog_view'] = ['lang' => 'ACL_U_BLOG_VIEW', 'cat' => 'blog'];
+		$permissions['u_blog_comment'] = ['lang' => 'ACL_U_BLOG_COMMENT', 'cat' => 'blog'];
+		$permissions['u_blog_comment_noapprove'] = ['lang' => 'ACL_U_BLOG_COMMENT_NOAPPROVE', 'cat' => 'blog'];
+		$permissions['m_blog_comment'] = ['lang' => 'ACL_M_BLOG_COMMENT', 'cat' => 'blog'];
+		$permissions['a_blog'] = ['lang' => 'ACL_A_BLOG', 'cat' => 'blog'];
 
 		$event['permissions'] = $permissions;
 	}

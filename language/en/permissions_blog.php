@@ -19,6 +19,8 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, [
+	'ACL_CAT_BLOG'					=> 'Blog',
+
 	'ACL_U_BLOG_VIEW'				=> 'Can view blog',
 	'ACL_U_BLOG_COMMENT'			=> 'Can comment on blog posts',
 	'ACL_U_BLOG_COMMENT_NOAPPROVE'	=> 'Can comment on blog posts without approval',
