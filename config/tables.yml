@@ -2,3 +2,5 @@ parameters:
     vinny.blog.tables.posts: '%core.table_prefix%blog_posts'
     vinny.blog.tables.categories: '%core.table_prefix%blog_categories'
     vinny.blog.tables.comments: '%core.table_prefix%blog_comments'
+    vinny.blog.tables.tags: '%core.table_prefix%blog_tags'
+    vinny.blog.tables.post_tags: '%core.table_prefix%blog_post_tags'

@@ -52,6 +52,25 @@
 				<dt><label for="featured_image">{{ lang('ACP_BLOG_FEATURED_IMAGE') }}{{ lang('COLON') }}</label><br /><span>{{ lang('ACP_BLOG_FEATURED_IMAGE_EXPLAIN') }}</span></dt>
 				<dd><input type="text" id="featured_image" name="featured_image" value="{{ FEATURED_IMAGE }}" size="60" maxlength="255" /></dd>
 			</dl>
+
+			<dl>
+				<dt><label for="post_tags">{{ lang('ACP_BLOG_POST_TAGS') }}{{ lang('COLON') }}</label><br /><span>{{ lang('ACP_BLOG_POST_TAGS_EXPLAIN') }}</span></dt>
+				<dd><input type="text" id="post_tags" name="post_tags" value="{{ POST_TAGS }}" size="60" maxlength="255" /></dd>
+			</dl>
+		</fieldset>
+
+		<fieldset>
+			<legend>{{ lang('ACP_BLOG_SEO_OPTIONS') }}</legend>
+
+			<dl>
+				<dt><label for="meta_title">{{ lang('ACP_BLOG_META_TITLE') }}{{ lang('COLON') }}</label><br /><span>{{ lang('ACP_BLOG_META_TITLE_EXPLAIN') }}</span></dt>
+				<dd><input type="text" id="meta_title" name="meta_title" value="{{ META_TITLE }}" size="60" maxlength="255" /></dd>
+			</dl>
+
+			<dl>
+				<dt><label for="meta_description">{{ lang('ACP_BLOG_META_DESCRIPTION') }}{{ lang('COLON') }}</label><br /><span>{{ lang('ACP_BLOG_META_DESCRIPTION_EXPLAIN') }}</span></dt>
+				<dd><textarea id="meta_description" name="meta_description" rows="2" cols="60" maxlength="255">{{ META_DESCRIPTION }}</textarea></dd>
+			</dl>
 		</fieldset>
 
 		<fieldset>

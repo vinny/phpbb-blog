@@ -9,6 +9,10 @@ Blog adds a publishing section to your phpBB board where administrators create a
 
 - **Admin-managed posts:** Create, edit, pin, and delete posts in the Admin Control Panel with draft and published states.
 - **Categories:** Organize posts into ordered categories with automatic URL slugs and cached post counts.
+- **Tags and related posts:** Assign tags to posts from the ACP, browse posts by tag (`/blog/tag/{slug}`), and show related posts based on shared tags or categories.
+- **SEO and metadata:** Outputs canonical URLs, meta descriptions, Open Graph tags, and Schema.org `Article` JSON-LD, with optional custom meta title and meta description per post.
+- **Reading time and view counts:** Displays estimated reading time and tracks post views with cache-based deduplication while ignoring bots.
+- **Feeds and archives:** Provides cached RSS 2.0 (`/blog/feed`) and Atom 1.0 (`/blog/feed/atom`) feeds, plus monthly and yearly archives (`/blog/archive/{year}/{month}`).
 - **Moderated comments:** Registered users can comment on posts, with optional global approval, per-post comment toggles and locks, inline moderation for moderators, and an ACP moderation queue.
 - **Moderation notifications:** Native phpBB notifications alert moderators and administrators when new comments wait for approval.
 - **phpBB text formatting:** Write post content using BBCode, smilies, and automatic links, with optional custom excerpts and featured image URLs.

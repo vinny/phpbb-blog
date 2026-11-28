@@ -48,3 +48,50 @@
 .vinny-blog-comment-notice {
 	margin-bottom: 10px;
 }
+
+.vinny-blog-header-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.vinny-blog-feeds {
+	display: flex;
+	gap: 6px;
+}
+
+.vinny-blog-post-tags {
+	margin-top: 10px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+
+.vinny-blog-tag {
+	display: inline-block;
+	padding: 2px 8px;
+	border: 1px solid #c7c3bf;
+	border-radius: 3px;
+	font-size: 0.9em;
+	text-decoration: none;
+}
+
+.vinny-blog-tag.active {
+	font-weight: 700;
+}
+
+.vinny-blog-meta-block + .vinny-blog-meta-block {
+	margin-top: 12px;
+}
+
+.vinny-blog-related-list {
+	margin: 6px 0 0 18px;
+}
+
+.vinny-blog-related-date {
+	opacity: 0.75;
+	font-size: 0.9em;
+}

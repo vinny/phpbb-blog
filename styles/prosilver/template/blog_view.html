@@ -27,6 +27,12 @@
 					&bull;
 					<a href="{{ U_POST_CATEGORY }}">{{ POST_CATEGORY_NAME }}</a>
 				{% endif %}
+				&bull;
+				<i class="icon fa-book fa-fw" aria-hidden="true"></i>
+				{{ POST_READING_TIME }}
+				&bull;
+				<i class="icon fa-eye fa-fw" aria-hidden="true"></i>
+				{{ POST_VIEWS }}
 				{% if POST_UPDATED %}
 					&bull;
 					{{ lang('BLOG_UPDATED_ON', POST_UPDATED) }}
@@ -42,9 +48,34 @@
 			<div class="content">
 				{{ POST_CONTENT|raw }}
 			</div>
+
+			{% if loops.post_tags|length %}
+				<div class="vinny-blog-post-tags">
+					<i class="icon fa-tags fa-fw" aria-hidden="true"></i>
+					{% for tag in loops.post_tags %}
+						<a href="{{ tag.U_TAG }}" class="vinny-blog-tag">{{ tag.NAME }}</a>
+					{% endfor %}
+				</div>
+			{% endif %}
 		</div>
 	</div>
 </article>
+
+{% if loops.related_posts|length %}
+	<div class="panel vinny-blog-related">
+		<div class="inner">
+			<h3>{{ lang('BLOG_RELATED_POSTS') }}</h3>
+			<ul class="vinny-blog-related-list">
+				{% for rel in loops.related_posts %}
+					<li>
+						<a href="{{ rel.U_VIEW }}">{{ rel.TITLE }}</a>
+						<span class="vinny-blog-related-date">&mdash; {{ rel.DATE }}</span>
+					</li>
+				{% endfor %}
+			</ul>
+		</div>
+	</div>
+{% endif %}
 
 <section id="comments" class="vinny-blog-comments">
 	<h3>{{ lang('BLOG_COMMENTS') }} ({{ TOTAL_COMMENTS }})</h3>

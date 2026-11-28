@@ -24,6 +24,13 @@ services:
             - '@dbal.conn'
             - '%vinny.blog.tables.comments%'
 
+    vinny.blog.entity.tag:
+        class: vinny\blog\entity\tag
+        shared: false
+        arguments:
+            - '@dbal.conn'
+            - '%vinny.blog.tables.tags%'
+
     vinny.blog.operator.post:
         class: vinny\blog\operator\post
         arguments:
@@ -32,6 +39,7 @@ services:
             - '@cache.driver'
             - '%vinny.blog.tables.posts%'
             - '%vinny.blog.tables.categories%'
+            - '%vinny.blog.tables.post_tags%'
 
     vinny.blog.operator.category:
         class: vinny\blog\operator\category
@@ -48,6 +56,27 @@ services:
             - '@service_container'
             - '@dbal.conn'
             - '%vinny.blog.tables.comments%'
+            - '%vinny.blog.tables.posts%'
+
+    vinny.blog.operator.tag:
+        class: vinny\blog\operator\tag
+        arguments:
+            - '@service_container'
+            - '@dbal.conn'
+            - '@cache.driver'
+            - '%vinny.blog.tables.tags%'
+            - '%vinny.blog.tables.post_tags%'
+            - '%vinny.blog.tables.posts%'
+
+    vinny.blog.service.seo:
+        class: vinny\blog\service\seo
+
+    vinny.blog.service.view_counter:
+        class: vinny\blog\service\view_counter
+        arguments:
+            - '@dbal.conn'
+            - '@cache.driver'
+            - '@user'
             - '%vinny.blog.tables.posts%'
 
     vinny.blog.notification.type.blog_comment:
@@ -75,6 +104,9 @@ services:
             - '@vinny.blog.operator.post'
             - '@vinny.blog.operator.category'
             - '@vinny.blog.operator.comment'
+            - '@vinny.blog.operator.tag'
+            - '@vinny.blog.service.seo'
+            - '@vinny.blog.service.view_counter'
 
     vinny.blog.controller.comment:
         class: vinny\blog\controller\comment
@@ -90,6 +122,18 @@ services:
             - '@service_container'
             - '@vinny.blog.operator.post'
             - '@vinny.blog.operator.comment'
+
+    vinny.blog.controller.feed:
+        class: vinny\blog\controller\feed
+        arguments:
+            - '@auth'
+            - '@cache.driver'
+            - '@config'
+            - '@controller.helper'
+            - '@language'
+            - '@user_loader'
+            - '@vinny.blog.operator.post'
+            - '@vinny.blog.operator.category'
 
     vinny.blog.controller.acp:
         class: vinny\blog\controller\acp
@@ -107,6 +151,7 @@ services:
             - '@vinny.blog.operator.post'
             - '@vinny.blog.operator.category'
             - '@vinny.blog.operator.comment'
+            - '@vinny.blog.operator.tag'
             - '%core.root_path%'
             - '%core.php_ext%'
 

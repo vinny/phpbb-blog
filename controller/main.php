@@ -22,10 +22,14 @@ use phpbb\user;
 use phpbb\user_loader;
 use Symfony\Component\HttpFoundation\Response;
 use vinny\blog\entity\category as category_entity;
+use vinny\blog\entity\tag as tag_entity;
 use vinny\blog\ext;
 use vinny\blog\operator\category as category_operator;
 use vinny\blog\operator\comment as comment_operator;
 use vinny\blog\operator\post as post_operator;
+use vinny\blog\operator\tag as tag_operator;
+use vinny\blog\service\seo as seo_service;
+use vinny\blog\service\view_counter;
 
 /**
 * Blog frontend controller
@@ -68,6 +72,15 @@ class main
 	/** @var comment_operator */
 	protected $comment_operator;
 
+	/** @var tag_operator */
+	protected $tag_operator;
+
+	/** @var seo_service */
+	protected $seo_service;
+
+	/** @var view_counter */
+	protected $view_counter;
+
 	/**
 	* Constructor
 	*
@@ -83,6 +96,9 @@ class main
 	* @param post_operator $post_operator
 	* @param category_operator $category_operator
 	* @param comment_operator $comment_operator
+	* @param tag_operator $tag_operator
+	* @param seo_service $seo_service
+	* @param view_counter $view_counter
 	*/
 	public function __construct(
 		auth $auth,
@@ -96,7 +112,10 @@ class main
 		user_loader $user_loader,
 		post_operator $post_operator,
 		category_operator $category_operator,
-		comment_operator $comment_operator
+		comment_operator $comment_operator,
+		tag_operator $tag_operator,
+		seo_service $seo_service,
+		view_counter $view_counter
 	)
 	{
 		$this->auth = $auth;
@@ -111,6 +130,9 @@ class main
 		$this->post_operator = $post_operator;
 		$this->category_operator = $category_operator;
 		$this->comment_operator = $comment_operator;
+		$this->tag_operator = $tag_operator;
+		$this->seo_service = $seo_service;
+		$this->view_counter = $view_counter;
 	}
 
 	/**
@@ -122,7 +144,7 @@ class main
 	{
 		$this->check_access();
 
-		return $this->render_post_list(null);
+		return $this->render_post_list();
 	}
 
 	/**
@@ -145,6 +167,47 @@ class main
 	}
 
 	/**
+	* Display published posts filtered by tag slug.
+	*
+	* @param string $slug
+	* @return Response
+	*/
+	public function tag($slug)
+	{
+		$this->check_access();
+
+		$tag = $this->tag_operator->get_tag_by_slug($slug);
+		if (!$tag)
+		{
+			throw new http_exception(404, 'BLOG_TAG_NOT_FOUND');
+		}
+
+		return $this->render_post_list(null, $tag);
+	}
+
+	/**
+	* Display published posts archived by year and optional month.
+	*
+	* @param int $year
+	* @param int $month
+	* @return Response
+	*/
+	public function archive($year, $month = 0)
+	{
+		$this->check_access();
+
+		$year = (int) $year;
+		$month = (int) $month;
+
+		if ($year < 1970 || $year > 2100 || $month < 0 || $month > 12)
+		{
+			throw new http_exception(404, 'BLOG_ARCHIVE_NOT_FOUND');
+		}
+
+		return $this->render_post_list(null, null, $year, $month);
+	}
+
+	/**
 	* Display a single blog post by slug.
 	*
 	* @param string $slug
@@ -158,6 +221,12 @@ class main
 		if (!$post || (!$post->is_published() && !$this->auth->acl_get('a_blog')))
 		{
 			throw new http_exception(404, 'BLOG_POST_NOT_FOUND');
+		}
+
+		$views = $post->get_views();
+		if ($post->is_published() && $this->view_counter->record_view($post->get_id()))
+		{
+			$views++;
 		}
 
 		$this->user_loader->load_users([$post->get_author_id()]);
@@ -180,6 +249,26 @@ class main
 		);
 
 		$this->assign_categories($categories, $category ? $category->get_id() : 0);
+
+		$post_tags = $this->tag_operator->get_tags_for_post($post->get_id());
+		foreach ($post_tags as $tag)
+		{
+			$this->template->assign_block_vars('post_tags', [
+				'NAME'	=> $tag->get_name(),
+				'U_TAG'	=> $this->helper->route('vinny_blog_tag', ['slug' => $tag->get_slug()]),
+			]);
+		}
+
+		$related_ids = $this->tag_operator->get_related_post_ids($post->get_id(), $post->get_category_id(), 4);
+		$related_posts = $this->post_operator->get_posts_by_ids($related_ids);
+		foreach ($related_posts as $related)
+		{
+			$this->template->assign_block_vars('related_posts', [
+				'TITLE'	=> $related->get_title(),
+				'DATE'	=> $this->user->format_date($related->get_published_time() ?: $related->get_created_time()),
+				'U_VIEW'=> $this->helper->route('vinny_blog_post', ['slug' => $related->get_slug()]),
+			]);
+		}
 
 		$is_comment_mod = $this->auth->acl_get('m_blog_comment') || $this->auth->acl_get('a_blog');
 		$comments_enabled = !empty($this->config['vinny_blog_comments_enabled']) && $post->are_comments_enabled();
@@ -277,12 +366,25 @@ class main
 		$post_url = $this->helper->route('vinny_blog_post', ['slug' => $post->get_slug()]);
 		$this->pagination->generate_template_pagination($post_url, 'pagination', 'start', $total_comments, $comment_limit, $comment_start);
 
-		$this->template->assign_vars([
+		$rendered_content = $post->get_content_for_display();
+		$reading_minutes = $this->seo_service->estimate_reading_time($rendered_content);
+		$canonical_url = $this->make_absolute_url($post_url);
+		$author_plain = $this->user_loader->get_username($post->get_author_id(), 'username');
+
+		$seo_meta = $this->seo_service->build_post_meta(
+			$post,
+			$canonical_url,
+			$author_plain,
+			$this->config['sitename'],
+			$category ? $category->get_name() : ''
+		);
+
+		$this->template->assign_vars(array_merge($seo_meta, [
 			'S_VINNY_BLOG_PAGE'			=> true,
 			'BLOG_TITLE'				=> $blog_title,
 			'POST_ID'					=> $post->get_id(),
 			'POST_TITLE'				=> $post->get_title(),
-			'POST_CONTENT'				=> $post->get_content_for_display(),
+			'POST_CONTENT'				=> $rendered_content,
 			'POST_FEATURED_IMAGE'		=> $post->get_featured_image(),
 			'POST_AUTHOR_FULL'			=> $this->user_loader->get_username($post->get_author_id(), 'full'),
 			'POST_DATE'					=> $this->user->format_date($post->get_published_time() ?: $post->get_created_time()),
@@ -293,6 +395,8 @@ class main
 			'U_POST_CATEGORY'			=> $category
 				? $this->helper->route('vinny_blog_category', ['slug' => $category->get_slug()])
 				: '',
+			'POST_READING_TIME'			=> $this->language->lang('BLOG_READING_TIME', $reading_minutes),
+			'POST_VIEWS'				=> $this->language->lang('BLOG_TOTAL_VIEWS', $views),
 			'S_POST_DRAFT'				=> !$post->is_published(),
 			'S_POST_STICKY'				=> $post->is_sticky(),
 			'S_COMMENTS_ENABLED'		=> $comments_enabled,
@@ -303,18 +407,28 @@ class main
 			'TOTAL_COMMENTS'			=> $this->language->lang('BLOG_TOTAL_COMMENTS', $total_comments),
 			'U_COMMENT_ACTION'			=> $this->helper->route('vinny_blog_comment_add', ['slug' => $post->get_slug()]),
 			'U_BLOG_INDEX'				=> $this->helper->route('vinny_blog_index'),
-		]);
+			'U_BLOG_FEED_RSS'			=> $this->helper->route('vinny_blog_feed_rss'),
+			'U_BLOG_FEED_ATOM'			=> $this->helper->route('vinny_blog_feed_atom'),
+		]));
 
-		return $this->helper->render('@vinny_blog/blog_view.html', $post->get_title());
+		return $this->helper->render('@vinny_blog/blog_view.html', $seo_meta['META_TITLE']);
 	}
 
 	/**
-	* Render paginated list of posts (index or category).
+	* Render paginated list of posts (index, category, tag, or archive).
 	*
 	* @param category_entity|null $active_category
+	* @param tag_entity|null $active_tag
+	* @param int $archive_year
+	* @param int $archive_month
 	* @return Response
 	*/
-	protected function render_post_list(category_entity $active_category = null)
+	protected function render_post_list(
+		category_entity $active_category = null,
+		tag_entity $active_tag = null,
+		$archive_year = 0,
+		$archive_month = 0
+	)
 	{
 		$start = max(0, $this->request->variable('start', 0));
 		$limit = max(1, (int) $this->config['vinny_blog_posts_per_page']);
@@ -324,24 +438,43 @@ class main
 		{
 			$filters['category_id'] = $active_category->get_id();
 		}
+		if ($active_tag)
+		{
+			$filters['tag_id'] = $active_tag->get_id();
+		}
+		if ($archive_year > 0)
+		{
+			$filters['year'] = $archive_year;
+			if ($archive_month > 0)
+			{
+				$filters['month'] = $archive_month;
+			}
+		}
 
 		$posts = $this->post_operator->get_posts($filters, $limit, $start);
 		$total_posts = $this->post_operator->count_posts($filters);
 		$categories = $this->category_operator->get_categories();
+		$all_tags = $this->tag_operator->get_tags();
+		$archives = $this->post_operator->get_archive_months();
 
 		$author_ids = [];
+		$post_ids = [];
 		foreach ($posts as $post)
 		{
 			$author_ids[] = $post->get_author_id();
+			$post_ids[] = $post->get_id();
 		}
 		if (!empty($author_ids))
 		{
 			$this->user_loader->load_users(array_unique($author_ids));
 		}
 
+		$post_tags_map = $this->tag_operator->get_tags_for_posts($post_ids);
+
 		foreach ($posts as $post)
 		{
 			$cat = isset($categories[$post->get_category_id()]) ? $categories[$post->get_category_id()] : null;
+			$reading_minutes = $this->seo_service->estimate_reading_time($post->get_content_for_display());
 
 			$this->template->assign_block_vars('blog_posts', [
 				'ID'				=> $post->get_id(),
@@ -353,41 +486,124 @@ class main
 				'CATEGORY_NAME'		=> $cat ? $cat->get_name() : '',
 				'U_CATEGORY'		=> $cat ? $this->helper->route('vinny_blog_category', ['slug' => $cat->get_slug()]) : '',
 				'COMMENT_COUNT'		=> $this->language->lang('BLOG_TOTAL_COMMENTS', $post->get_comment_count()),
+				'READING_TIME'		=> $this->language->lang('BLOG_READING_TIME', $reading_minutes),
+				'VIEWS'				=> $this->language->lang('BLOG_TOTAL_VIEWS', $post->get_views()),
 				'S_STICKY'			=> $post->is_sticky(),
 				'U_VIEW'			=> $this->helper->route('vinny_blog_post', ['slug' => $post->get_slug()]),
 			]);
+
+			if (!empty($post_tags_map[$post->get_id()]))
+			{
+				foreach ($post_tags_map[$post->get_id()] as $tag)
+				{
+					$this->template->assign_block_vars('blog_posts.tags', [
+						'NAME'	=> $tag->get_name(),
+						'U_TAG'	=> $this->helper->route('vinny_blog_tag', ['slug' => $tag->get_slug()]),
+					]);
+				}
+			}
 		}
 
-		$base_url = $active_category
-			? $this->helper->route('vinny_blog_category', ['slug' => $active_category->get_slug()])
-			: $this->helper->route('vinny_blog_index');
+		$blog_title = $this->config['vinny_blog_title'] ?: $this->language->lang('BLOG');
+		$heading = $blog_title;
+		$sub_desc = $this->config['vinny_blog_description'];
+
+		if ($active_category)
+		{
+			$base_url = $this->helper->route('vinny_blog_category', ['slug' => $active_category->get_slug()]);
+			$heading = $active_category->get_name();
+			$sub_desc = $active_category->get_description();
+			$page_title = $active_category->get_name() . ' - ' . $blog_title;
+		}
+		else if ($active_tag)
+		{
+			$base_url = $this->helper->route('vinny_blog_tag', ['slug' => $active_tag->get_slug()]);
+			$heading = $this->language->lang('BLOG_TAG_HEADING', $active_tag->get_name());
+			$sub_desc = '';
+			$page_title = $heading . ' - ' . $blog_title;
+		}
+		else if ($archive_year > 0)
+		{
+			if ($archive_month > 0)
+			{
+				$month_padded = sprintf('%02d', $archive_month);
+				$base_url = $this->helper->route('vinny_blog_archive_month', [
+					'year'	=> $archive_year,
+					'month'	=> $month_padded,
+				]);
+				$label = $this->format_archive_label($archive_year, $archive_month);
+			}
+			else
+			{
+				$base_url = $this->helper->route('vinny_blog_archive_year', ['year' => $archive_year]);
+				$label = (string) $archive_year;
+			}
+			$heading = $this->language->lang('BLOG_ARCHIVE_HEADING', $label);
+			$sub_desc = '';
+			$page_title = $heading . ' - ' . $blog_title;
+		}
+		else
+		{
+			$base_url = $this->helper->route('vinny_blog_index');
+			$page_title = $blog_title;
+		}
 
 		$this->pagination->generate_template_pagination($base_url, 'pagination', 'start', $total_posts, $limit, $start);
-
-		$blog_title = $this->config['vinny_blog_title'] ?: $this->language->lang('BLOG');
-		$page_title = $active_category ? $active_category->get_name() . ' - ' . $blog_title : $blog_title;
 
 		$this->add_breadcrumb($blog_title, $this->helper->route('vinny_blog_index'));
 		if ($active_category)
 		{
-			$this->add_breadcrumb(
-				$active_category->get_name(),
-				$this->helper->route('vinny_blog_category', ['slug' => $active_category->get_slug()])
-			);
+			$this->add_breadcrumb($active_category->get_name(), $base_url);
+		}
+		else if ($active_tag || $archive_year > 0)
+		{
+			$this->add_breadcrumb($heading, $base_url);
 		}
 
 		$this->assign_categories($categories, $active_category ? $active_category->get_id() : 0);
 
-		$this->template->assign_vars([
+		foreach ($all_tags as $tag)
+		{
+			$this->template->assign_block_vars('blog_tags', [
+				'NAME'			=> $tag->get_name(),
+				'POST_COUNT'	=> $tag->get_post_count(),
+				'S_ACTIVE'		=> ($active_tag && $active_tag->get_id() === $tag->get_id()),
+				'U_TAG'			=> $this->helper->route('vinny_blog_tag', ['slug' => $tag->get_slug()]),
+			]);
+		}
+
+		foreach ($archives as $item)
+		{
+			$this->template->assign_block_vars('blog_archives', [
+				'LABEL'		=> $this->format_archive_label($item['year'], $item['month']),
+				'COUNT'		=> $item['count'],
+				'S_ACTIVE'	=> ($archive_year === $item['year'] && $archive_month === $item['month']),
+				'U_ARCHIVE'	=> $this->helper->route('vinny_blog_archive_month', [
+					'year'	=> $item['year'],
+					'month'	=> sprintf('%02d', $item['month']),
+				]),
+			]);
+		}
+
+		$seo_meta = $this->seo_service->build_index_meta(
+			$page_title,
+			$sub_desc ?: $this->config['sitename'],
+			$this->make_absolute_url($base_url),
+			$this->config['sitename']
+		);
+
+		$this->template->assign_vars(array_merge($seo_meta, [
 			'S_VINNY_BLOG_PAGE'			=> true,
 			'BLOG_TITLE'				=> $blog_title,
-			'BLOG_DESCRIPTION'			=> $this->config['vinny_blog_description'],
-			'ACTIVE_CATEGORY_NAME'		=> $active_category ? $active_category->get_name() : '',
-			'ACTIVE_CATEGORY_DESC'		=> $active_category ? $active_category->get_description() : '',
+			'BLOG_HEADING'				=> $heading,
+			'BLOG_SUB_DESCRIPTION'		=> $sub_desc,
+			'S_IS_FILTERED'				=> ($active_category !== null || $active_tag !== null || $archive_year > 0),
 			'TOTAL_POSTS'				=> $this->language->lang('BLOG_TOTAL_POSTS', $total_posts),
 			'PAGE_NUMBER'				=> $this->pagination->on_page($total_posts, $limit, $start),
 			'U_BLOG_INDEX'				=> $this->helper->route('vinny_blog_index'),
-		]);
+			'U_BLOG_FEED_RSS'			=> $this->helper->route('vinny_blog_feed_rss'),
+			'U_BLOG_FEED_ATOM'			=> $this->helper->route('vinny_blog_feed_atom'),
+		]));
 
 		return $this->helper->render('@vinny_blog/blog_index.html', $page_title);
 	}
@@ -430,6 +646,36 @@ class main
 				'U_CATEGORY'	=> $this->helper->route('vinny_blog_category', ['slug' => $category->get_slug()]),
 			]);
 		}
+	}
+
+	/**
+	* Format an archive year/month label using phpBB localized month names.
+	*
+	* @param int $year
+	* @param int $month
+	* @return string
+	*/
+	protected function format_archive_label($year, $month)
+	{
+		$ts = gmmktime(12, 0, 0, $month, 1, $year);
+
+		return $this->user->format_date($ts, 'F Y');
+	}
+
+	/**
+	* Convert a relative phpBB route URL to an absolute URL for canonical/OG tags.
+	*
+	* @param string $url
+	* @return string
+	*/
+	protected function make_absolute_url($url)
+	{
+		if (preg_match('#^https?://#i', $url))
+		{
+			return $url;
+		}
+
+		return rtrim(generate_board_url(), '/') . '/' . ltrim($url, './');
 	}
 
 	/**

@@ -20,3 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ACP comment moderation queue (`Moderate comments`) with status filters, approve/reject/delete actions, and inline moderation controls on post pages.
 - Native phpBB notification type (`blog_comment`) alerting moderators and administrators when new comments wait for approval, with `ext.php` lifecycle hooks.
 - Prosilver comment list, comment submission form, approval notices, and comment count display.
+- Tagging system (`blog_tags` and `blog_post_tags` schema migration, `entity\tag`, `operator\tag`, `/blog/tag/{slug}` route, and ACP tag input) with tag- and category-based related posts.
+- SEO metadata (`service\seo`) outputting canonical URLs, meta descriptions, Open Graph tags, and Schema.org `Article` JSON-LD, plus editable meta title and meta description fields in the ACP.
+- Estimated reading time and cached view counter (`service\view_counter`) with per-visitor deduplication and bot filtering.
+- Cached RSS 2.0 (`/blog/feed`) and Atom 1.0 (`/blog/feed/atom`) feeds (`controller\feed`) with automatic cache invalidation.
+- Monthly and yearly post archives (`/blog/archive/{year}` and `/blog/archive/{year}/{month}`) with cached archive counts.

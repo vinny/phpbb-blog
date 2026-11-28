@@ -26,6 +26,7 @@ use vinny\blog\ext;
 use vinny\blog\operator\category as category_operator;
 use vinny\blog\operator\comment as comment_operator;
 use vinny\blog\operator\post as post_operator;
+use vinny\blog\operator\tag as tag_operator;
 
 /**
 * Blog ACP controller
@@ -71,6 +72,9 @@ class acp
 	/** @var comment_operator */
 	protected $comment_operator;
 
+	/** @var tag_operator */
+	protected $tag_operator;
+
 	/** @var string */
 	protected $root_path;
 
@@ -96,6 +100,7 @@ class acp
 	* @param post_operator $post_operator
 	* @param category_operator $category_operator
 	* @param comment_operator $comment_operator
+	* @param tag_operator $tag_operator
 	* @param string $root_path
 	* @param string $php_ext
 	*/
@@ -113,6 +118,7 @@ class acp
 		post_operator $post_operator,
 		category_operator $category_operator,
 		comment_operator $comment_operator,
+		tag_operator $tag_operator,
 		$root_path,
 		$php_ext
 	)
@@ -130,6 +136,7 @@ class acp
 		$this->post_operator = $post_operator;
 		$this->category_operator = $category_operator;
 		$this->comment_operator = $comment_operator;
+		$this->tag_operator = $tag_operator;
 		$this->root_path = $root_path;
 		$this->php_ext = $php_ext;
 	}
@@ -312,6 +319,18 @@ class acp
 		$form_content = $edit_data['text'];
 		$form_excerpt = $post->get_excerpt();
 		$form_featured_image = $post->get_featured_image();
+		$form_meta_title = $post->get_meta_title();
+		$form_meta_description = $post->get_meta_description();
+		$form_tags = '';
+		if ($is_edit)
+		{
+			$tag_names = [];
+			foreach ($this->tag_operator->get_tags_for_post($post_id) as $tag)
+			{
+				$tag_names[] = $tag->get_name();
+			}
+			$form_tags = implode(', ', $tag_names);
+		}
 		$form_status = $is_edit ? $post->get_status() : ext::POST_STATUS_PUBLISHED;
 		$form_sticky = $post->is_sticky();
 		$form_comments_enabled = $post->are_comments_enabled();
@@ -333,6 +352,9 @@ class acp
 			$form_content = $this->request->variable('post_content', '', true);
 			$form_excerpt = trim($this->request->variable('post_excerpt', '', true));
 			$form_featured_image = trim($this->request->variable('featured_image', '', true));
+			$form_tags = trim($this->request->variable('post_tags', '', true));
+			$form_meta_title = trim($this->request->variable('meta_title', '', true));
+			$form_meta_description = trim($this->request->variable('meta_description', '', true));
 			$form_status = $this->request->variable('post_status', ext::POST_STATUS_DRAFT);
 			$form_sticky = $this->request->variable('post_sticky', 0);
 			$form_comments_enabled = $this->request->variable('comments_enabled', 0);
@@ -359,6 +381,8 @@ class acp
 					->set_content($form_content, $form_allow_bbcode, $form_allow_urls, $form_allow_smilies)
 					->set_excerpt($form_excerpt)
 					->set_featured_image($form_featured_image)
+					->set_meta_title($form_meta_title)
+					->set_meta_description($form_meta_description)
 					->set_status($form_status)
 					->set_sticky((bool) $form_sticky)
 					->set_comments_enabled((bool) $form_comments_enabled)
@@ -367,6 +391,7 @@ class acp
 				if ($is_edit)
 				{
 					$this->post_operator->save_post($post, $old_category_id);
+					$this->tag_operator->set_post_tags($post->get_id(), $form_tags);
 					$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_ACP_BLOG_POST_UPDATED', false, [$post->get_title()]);
 					trigger_error($this->language->lang('ACP_BLOG_POST_UPDATED') . adm_back_link($this->u_action));
 				}
@@ -374,6 +399,7 @@ class acp
 				{
 					$post->set_author_id((int) $this->user->data['user_id']);
 					$this->post_operator->add_post($post);
+					$this->tag_operator->set_post_tags($post->get_id(), $form_tags);
 					$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_ACP_BLOG_POST_ADDED', false, [$post->get_title()]);
 					trigger_error($this->language->lang('ACP_BLOG_POST_ADDED') . adm_back_link($this->u_action));
 				}
@@ -400,6 +426,9 @@ class acp
 			'POST_CONTENT'			=> $form_content,
 			'POST_EXCERPT'			=> $form_excerpt,
 			'FEATURED_IMAGE'		=> $form_featured_image,
+			'POST_TAGS'				=> $form_tags,
+			'META_TITLE'			=> $form_meta_title,
+			'META_DESCRIPTION'		=> $form_meta_description,
 			'POST_STATUS'			=> (int) $form_status,
 			'S_STATUS_DRAFT'		=> ((int) $form_status === ext::POST_STATUS_DRAFT),
 			'S_STATUS_PUBLISHED'	=> ((int) $form_status === ext::POST_STATUS_PUBLISHED),
@@ -434,6 +463,7 @@ class acp
 		{
 			$title = $post->get_title();
 			$this->comment_operator->delete_comments_by_post($post_id);
+			$this->tag_operator->delete_tags_for_post($post_id);
 			$this->post_operator->delete_post($post_id);
 			$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_ACP_BLOG_POST_DELETED', false, [$title]);
 

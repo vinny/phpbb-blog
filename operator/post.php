@@ -36,6 +36,9 @@ class post
 	/** @var string */
 	protected $categories_table;
 
+	/** @var string */
+	protected $post_tags_table;
+
 	/**
 	* Constructor
 	*
@@ -44,13 +47,15 @@ class post
 	* @param cache_interface $cache
 	* @param string $posts_table
 	* @param string $categories_table
+	* @param string $post_tags_table
 	*/
 	public function __construct(
 		ContainerInterface $container,
 		db_interface $db,
 		cache_interface $cache,
 		$posts_table,
-		$categories_table
+		$categories_table,
+		$post_tags_table
 	)
 	{
 		$this->container = $container;
@@ -58,6 +63,7 @@ class post
 		$this->cache = $cache;
 		$this->posts_table = $posts_table;
 		$this->categories_table = $categories_table;
+		$this->post_tags_table = $post_tags_table;
 	}
 
 	/**
@@ -94,6 +100,9 @@ class post
 	* Supported filters:
 	* - status: int (POST_STATUS_DRAFT|POST_STATUS_PUBLISHED)
 	* - category_id: int
+	* - tag_id: int
+	* - year: int (4-digit year)
+	* - month: int (1-12, used with year)
 	* - published_only: bool (status = published AND post_published <= now)
 	*
 	* @param array $filters
@@ -103,12 +112,14 @@ class post
 	*/
 	public function get_posts(array $filters = [], $limit = 10, $offset = 0)
 	{
+		$join_sql = $this->build_join_sql($filters);
 		$where_sql = $this->build_where_sql($filters);
 
-		$sql = 'SELECT *
-			FROM ' . $this->posts_table .
+		$sql = 'SELECT p.*
+			FROM ' . $this->posts_table . ' p' .
+			$join_sql .
 			$where_sql . '
-			ORDER BY post_sticky DESC, post_published DESC, post_id DESC';
+			ORDER BY p.post_sticky DESC, p.post_published DESC, p.post_id DESC';
 		$result = $this->db->sql_query_limit($sql, (int) $limit, (int) $offset);
 
 		$entities = [];
@@ -124,6 +135,46 @@ class post
 	}
 
 	/**
+	* Load posts by an ordered array of IDs, preserving the input order.
+	*
+	* @param int[] $post_ids
+	* @return post_entity[]
+	*/
+	public function get_posts_by_ids(array $post_ids)
+	{
+		$post_ids = array_values(array_unique(array_filter(array_map('intval', $post_ids))));
+		if (empty($post_ids))
+		{
+			return [];
+		}
+
+		$sql = 'SELECT *
+			FROM ' . $this->posts_table . '
+			WHERE ' . $this->db->sql_in_set('post_id', $post_ids);
+		$result = $this->db->sql_query($sql);
+
+		$by_id = [];
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			/** @var post_entity $entity */
+			$entity = $this->container->get('vinny.blog.entity.post');
+			$by_id[(int) $row['post_id']] = $entity->import($row);
+		}
+		$this->db->sql_freeresult($result);
+
+		$ordered = [];
+		foreach ($post_ids as $id)
+		{
+			if (isset($by_id[$id]))
+			{
+				$ordered[] = $by_id[$id];
+			}
+		}
+
+		return $ordered;
+	}
+
+	/**
 	* Count posts matching optional filters.
 	*
 	* @param array $filters
@@ -131,16 +182,61 @@ class post
 	*/
 	public function count_posts(array $filters = [])
 	{
+		$join_sql = $this->build_join_sql($filters);
 		$where_sql = $this->build_where_sql($filters);
 
-		$sql = 'SELECT COUNT(post_id) AS total
-			FROM ' . $this->posts_table .
+		$sql = 'SELECT COUNT(p.post_id) AS total
+			FROM ' . $this->posts_table . ' p' .
+			$join_sql .
 			$where_sql;
 		$result = $this->db->sql_query($sql);
 		$total = (int) $this->db->sql_fetchfield('total');
 		$this->db->sql_freeresult($result);
 
 		return $total;
+	}
+
+	/**
+	* Get archive summary grouped by year and month (cached).
+	*
+	* @param bool $use_cache
+	* @return array<int, array{year: int, month: int, count: int}>
+	*/
+	public function get_archive_months($use_cache = true)
+	{
+		$archive = $use_cache ? $this->cache->get(ext::CACHE_KEY_ARCHIVE) : false;
+
+		if ($archive === false)
+		{
+			$counts = [];
+			$sql = 'SELECT post_published
+				FROM ' . $this->posts_table . '
+				WHERE post_status = ' . ext::POST_STATUS_PUBLISHED . '
+					AND post_published > 0
+					AND post_published <= ' . time() . '
+				ORDER BY post_published DESC';
+			$result = $this->db->sql_query($sql);
+			while ($row = $this->db->sql_fetchrow($result))
+			{
+				$ts = (int) $row['post_published'];
+				$key = gmdate('Y-m', $ts);
+				if (!isset($counts[$key]))
+				{
+					$counts[$key] = [
+						'year'	=> (int) gmdate('Y', $ts),
+						'month'	=> (int) gmdate('n', $ts),
+						'count'	=> 0,
+					];
+				}
+				$counts[$key]['count']++;
+			}
+			$this->db->sql_freeresult($result);
+
+			$archive = array_values($counts);
+			$this->cache->put(ext::CACHE_KEY_ARCHIVE, $archive, 3600);
+		}
+
+		return $archive;
 	}
 
 	/**
@@ -169,6 +265,7 @@ class post
 
 		$entity->insert();
 		$this->sync_category_count($entity->get_category_id());
+		$this->invalidate_post_caches();
 
 		return $entity;
 	}
@@ -200,6 +297,7 @@ class post
 		{
 			$this->sync_category_count((int) $old_category_id);
 		}
+		$this->invalidate_post_caches();
 
 		return $entity;
 	}
@@ -225,6 +323,7 @@ class post
 		$this->db->sql_query($sql);
 
 		$this->sync_category_count($category_id);
+		$this->invalidate_post_caches();
 
 		return true;
 	}
@@ -287,6 +386,22 @@ class post
 	}
 
 	/**
+	* Build optional SQL JOIN clause for tag filtering.
+	*
+	* @param array $filters
+	* @return string
+	*/
+	protected function build_join_sql(array $filters)
+	{
+		if (isset($filters['tag_id']) && (int) $filters['tag_id'] > 0)
+		{
+			return ' INNER JOIN ' . $this->post_tags_table . ' pt ON pt.post_id = p.post_id';
+		}
+
+		return '';
+	}
+
+	/**
 	* Build SQL WHERE clause from filter options.
 	*
 	* @param array $filters
@@ -298,20 +413,55 @@ class post
 
 		if (!empty($filters['published_only']))
 		{
-			$where[] = 'post_status = ' . ext::POST_STATUS_PUBLISHED;
-			$where[] = 'post_published <= ' . time();
+			$where[] = 'p.post_status = ' . ext::POST_STATUS_PUBLISHED;
+			$where[] = 'p.post_published <= ' . time();
 		}
 		else if (isset($filters['status']) && $filters['status'] !== '')
 		{
-			$where[] = 'post_status = ' . (int) $filters['status'];
+			$where[] = 'p.post_status = ' . (int) $filters['status'];
 		}
 
 		if (isset($filters['category_id']) && (int) $filters['category_id'] > 0)
 		{
-			$where[] = 'category_id = ' . (int) $filters['category_id'];
+			$where[] = 'p.category_id = ' . (int) $filters['category_id'];
+		}
+
+		if (isset($filters['tag_id']) && (int) $filters['tag_id'] > 0)
+		{
+			$where[] = 'pt.tag_id = ' . (int) $filters['tag_id'];
+		}
+
+		if (isset($filters['year']) && (int) $filters['year'] >= 1970 && (int) $filters['year'] <= 2100)
+		{
+			$year = (int) $filters['year'];
+			if (isset($filters['month']) && (int) $filters['month'] >= 1 && (int) $filters['month'] <= 12)
+			{
+				$month = (int) $filters['month'];
+				$start = gmmktime(0, 0, 0, $month, 1, $year);
+				$end = gmmktime(0, 0, 0, $month + 1, 1, $year);
+			}
+			else
+			{
+				$start = gmmktime(0, 0, 0, 1, 1, $year);
+				$end = gmmktime(0, 0, 0, 1, 1, $year + 1);
+			}
+			$where[] = 'p.post_published >= ' . $start;
+			$where[] = 'p.post_published < ' . $end;
 		}
 
 		return !empty($where) ? ' WHERE ' . implode(' AND ', $where) : '';
+	}
+
+	/**
+	* Invalidate archive and feed caches after post changes.
+	*
+	* @return void
+	*/
+	protected function invalidate_post_caches()
+	{
+		$this->cache->destroy(ext::CACHE_KEY_ARCHIVE);
+		$this->cache->destroy(ext::CACHE_KEY_FEED_RSS);
+		$this->cache->destroy(ext::CACHE_KEY_FEED_ATOM);
 	}
 
 	/**
