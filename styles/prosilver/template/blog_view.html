@@ -193,11 +193,12 @@
 	{% endif %}
 </section>
 
-		<div class="action-bar bar-bottom">
-			<a href="{{ U_BLOG_INDEX }}" class="button">
-				<i class="icon fa-angle-left fa-fw" aria-hidden="true"></i>
-				<span>{{ lang('BLOG_BACK_TO_INDEX') }}</span>
-			</a>
+		<div class="action-bar actions-jump">
+			<p class="jumpbox-return">
+				<a href="{{ U_BLOG_INDEX }}" class="left-box arrow-{{ S_CONTENT_FLOW_BEGIN }}" accesskey="r">
+					<i class="icon fa-angle-{{ S_CONTENT_FLOW_BEGIN }} fa-fw icon-black" aria-hidden="true"></i><span>{{ lang('BLOG_BACK_TO_INDEX') }}</span>
+				</a>
+			</p>
 		</div>
 	</div>
 
