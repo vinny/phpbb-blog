@@ -240,6 +240,43 @@ class post
 	}
 
 	/**
+	* Get map of day-of-month => published post count for a given year and month.
+	*
+	* @param int $year
+	* @param int $month
+	* @return array<int, int>
+	*/
+	public function get_published_days_in_month($year, $month)
+	{
+		$year = (int) $year;
+		$month = (int) $month;
+		$start = gmmktime(0, 0, 0, $month, 1, $year);
+		$end = gmmktime(0, 0, 0, $month + 1, 1, $year);
+		$now = time();
+
+		$sql = 'SELECT post_published
+			FROM ' . $this->posts_table . '
+			WHERE post_status = ' . ext::POST_STATUS_PUBLISHED . '
+				AND post_published >= ' . $start . '
+				AND post_published < ' . min($end, $now + 1);
+		$result = $this->db->sql_query($sql);
+
+		$days = [];
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$day = (int) gmdate('j', (int) $row['post_published']);
+			if (!isset($days[$day]))
+			{
+				$days[$day] = 0;
+			}
+			$days[$day]++;
+		}
+		$this->db->sql_freeresult($result);
+
+		return $days;
+	}
+
+	/**
 	* Add a new post.
 	*
 	* @param post_entity $entity
@@ -437,8 +474,17 @@ class post
 			if (isset($filters['month']) && (int) $filters['month'] >= 1 && (int) $filters['month'] <= 12)
 			{
 				$month = (int) $filters['month'];
-				$start = gmmktime(0, 0, 0, $month, 1, $year);
-				$end = gmmktime(0, 0, 0, $month + 1, 1, $year);
+				if (isset($filters['day']) && (int) $filters['day'] >= 1 && (int) $filters['day'] <= 31)
+				{
+					$day = (int) $filters['day'];
+					$start = gmmktime(0, 0, 0, $month, $day, $year);
+					$end = gmmktime(0, 0, 0, $month, $day + 1, $year);
+				}
+				else
+				{
+					$start = gmmktime(0, 0, 0, $month, 1, $year);
+					$end = gmmktime(0, 0, 0, $month + 1, 1, $year);
+				}
 			}
 			else
 			{

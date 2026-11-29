@@ -10,16 +10,24 @@ vinny_blog_feed_rss:
     path: /blog/feed
     defaults: { _controller: vinny.blog.controller.feed:rss }
 
+vinny_blog_archive_day:
+    path: /blog/archive/{year}/{month}/{day}
+    defaults: { _controller: vinny.blog.controller.main:archive }
+    requirements:
+        year: '\d{4}'
+        month: '0[1-9]|1[0-2]'
+        day: '0[1-9]|[12]\d|3[01]'
+
 vinny_blog_archive_month:
     path: /blog/archive/{year}/{month}
-    defaults: { _controller: vinny.blog.controller.main:archive }
+    defaults: { _controller: vinny.blog.controller.main:archive, day: 0 }
     requirements:
         year: '\d{4}'
         month: '0[1-9]|1[0-2]'
 
 vinny_blog_archive_year:
     path: /blog/archive/{year}
-    defaults: { _controller: vinny.blog.controller.main:archive, month: 0 }
+    defaults: { _controller: vinny.blog.controller.main:archive, month: 0, day: 0 }
     requirements:
         year: '\d{4}'
 

@@ -1,14 +1,16 @@
 {% INCLUDE 'overall_header.html' %}
 
-{% if S_POST_DRAFT %}
-	<div class="rules">
-		<div class="inner">
-			{{ lang('BLOG_DRAFT_NOTICE') }}
-		</div>
-	</div>
-{% endif %}
+<div class="vinny-blog-layout">
+	<div class="vinny-blog-main">
+		{% if S_POST_DRAFT %}
+			<div class="rules">
+				<div class="inner">
+					{{ lang('BLOG_DRAFT_NOTICE') }}
+				</div>
+			</div>
+		{% endif %}
 
-<article class="post bg2 vinny-blog-single">
+		<article class="post bg2 vinny-blog-single">
 	<div class="inner">
 		<div class="postbody vinny-blog-postbody">
 			<h2 class="topic-title">
@@ -191,11 +193,15 @@
 	{% endif %}
 </section>
 
-<div class="action-bar bar-bottom">
-	<a href="{{ U_BLOG_INDEX }}" class="button">
-		<i class="icon fa-angle-left fa-fw" aria-hidden="true"></i>
-		<span>{{ lang('BLOG_BACK_TO_INDEX') }}</span>
-	</a>
+		<div class="action-bar bar-bottom">
+			<a href="{{ U_BLOG_INDEX }}" class="button">
+				<i class="icon fa-angle-left fa-fw" aria-hidden="true"></i>
+				<span>{{ lang('BLOG_BACK_TO_INDEX') }}</span>
+			</a>
+		</div>
+	</div>
+
+	{% INCLUDE '@vinny_blog/blog_sidebar.html' %}
 </div>
 
 {% INCLUDE 'overall_footer.html' %}

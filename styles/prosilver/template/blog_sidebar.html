@@ -1,0 +1,139 @@
+<aside class="vinny-blog-sidebar">
+	{% if loops.blog_categories|length %}
+		<div class="panel vinny-blog-widget">
+			<div class="inner">
+				<h3>{{ lang('BLOG_CATEGORIES') }}</h3>
+				<ul class="vinny-blog-widget-list">
+					<li{% if not S_IS_FILTERED and not POST_ID %} class="active"{% endif %}>
+						<a href="{{ U_BLOG_INDEX }}">{{ lang('BLOG_ALL_CATEGORIES') }}</a>
+					</li>
+					{% for cat in loops.blog_categories %}
+						<li{% if cat.S_ACTIVE %} class="active"{% endif %}>
+							<a href="{{ cat.U_CATEGORY }}">{{ cat.NAME }}</a>
+							<span class="vinny-blog-count">{{ cat.POST_COUNT }}</span>
+						</li>
+					{% endfor %}
+				</ul>
+			</div>
+		</div>
+	{% endif %}
+
+	{% if loops.blog_recent_posts|length %}
+		<div class="panel vinny-blog-widget">
+			<div class="inner">
+				<h3>{{ lang('BLOG_RECENT_POSTS') }}</h3>
+				<ul class="vinny-blog-recent-list">
+					{% for recent in loops.blog_recent_posts %}
+						<li>
+							<a href="{{ recent.U_VIEW }}">{{ recent.TITLE }}</a>
+							<span class="vinny-blog-recent-date">{{ recent.DATE }}</span>
+						</li>
+					{% endfor %}
+				</ul>
+			</div>
+		</div>
+	{% endif %}
+
+	{% if loops.blog_tags|length %}
+		<div class="panel vinny-blog-widget">
+			<div class="inner">
+				<h3>{{ lang('BLOG_TAGS') }}</h3>
+				<div class="vinny-blog-post-tags">
+					{% for tag in loops.blog_tags %}
+						<a href="{{ tag.U_TAG }}" class="vinny-blog-tag{% if tag.S_ACTIVE %} active{% endif %}">{{ tag.NAME }} ({{ tag.POST_COUNT }})</a>
+					{% endfor %}
+				</div>
+			</div>
+		</div>
+	{% endif %}
+
+	{% if loops.blog_calendar_weeks|length %}
+		<div class="panel vinny-blog-widget">
+			<div class="inner">
+				<h3>{{ lang('BLOG_ARCHIVES') }}</h3>
+
+				<div class="vinny-blog-calendar-wrap">
+					<table class="vinny-blog-calendar">
+						<caption>
+							<a href="{{ U_CALENDAR_MONTH }}">{{ CALENDAR_TITLE }}</a>
+						</caption>
+						<thead>
+							<tr>
+								<th scope="col">{{ lang('BLOG_CALENDAR_SUN') }}</th>
+								<th scope="col">{{ lang('BLOG_CALENDAR_MON') }}</th>
+								<th scope="col">{{ lang('BLOG_CALENDAR_TUE') }}</th>
+								<th scope="col">{{ lang('BLOG_CALENDAR_WED') }}</th>
+								<th scope="col">{{ lang('BLOG_CALENDAR_THU') }}</th>
+								<th scope="col">{{ lang('BLOG_CALENDAR_FRI') }}</th>
+								<th scope="col">{{ lang('BLOG_CALENDAR_SAT') }}</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% for week in loops.blog_calendar_weeks %}
+								<tr>
+									{% for cell in week.days %}
+										<td class="{% if cell.S_EMPTY %}empty{% endif %}{% if cell.S_TODAY %} today{% endif %}{% if cell.S_ACTIVE %} active{% endif %}{% if cell.S_HAS_POSTS %} has-posts{% endif %}">
+											{% if cell.S_HAS_POSTS %}
+												<a href="{{ cell.U_DAY }}" title="{{ cell.TITLE|e('html_attr') }}">{{ cell.DAY }}</a>
+											{% elseif not cell.S_EMPTY %}
+												{{ cell.DAY }}
+											{% else %}
+												&nbsp;
+											{% endif %}
+										</td>
+									{% endfor %}
+								</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+
+					{% if U_CALENDAR_PREV or U_CALENDAR_NEXT %}
+						<div class="vinny-blog-calendar-nav">
+							<span>
+								{% if U_CALENDAR_PREV %}
+									<a href="{{ U_CALENDAR_PREV }}">&laquo; {{ CALENDAR_PREV_LABEL }}</a>
+								{% endif %}
+							</span>
+							<span>
+								{% if U_CALENDAR_NEXT %}
+									<a href="{{ U_CALENDAR_NEXT }}">{{ CALENDAR_NEXT_LABEL }} &raquo;</a>
+								{% endif %}
+							</span>
+						</div>
+					{% endif %}
+				</div>
+
+				{% if loops.blog_archives|length %}
+					<ul class="vinny-blog-widget-list vinny-blog-archive-list">
+						{% for item in loops.blog_archives %}
+							<li{% if item.S_ACTIVE %} class="active"{% endif %}>
+								<a href="{{ item.U_ARCHIVE }}">{{ item.LABEL }}</a>
+								<span class="vinny-blog-count">{{ item.COUNT }}</span>
+							</li>
+						{% endfor %}
+					</ul>
+				{% endif %}
+			</div>
+		</div>
+	{% endif %}
+
+	{% if U_BLOG_FEED_RSS or U_BLOG_FEED_ATOM %}
+		<div class="panel vinny-blog-widget">
+			<div class="inner">
+				<h3>{{ lang('BLOG_FEEDS') }}</h3>
+				<div class="vinny-blog-feeds">
+					{% if U_BLOG_FEED_RSS %}
+						<a href="{{ U_BLOG_FEED_RSS }}" class="button" title="{{ lang('BLOG_FEED_RSS')|e('html_attr') }}">
+							<i class="icon fa-rss fa-fw" aria-hidden="true"></i><span>{{ lang('BLOG_FEED_RSS') }}</span>
+						</a>
+					{% endif %}
+					{% if U_BLOG_FEED_ATOM %}
+						<a href="{{ U_BLOG_FEED_ATOM }}" class="button" title="{{ lang('BLOG_FEED_ATOM')|e('html_attr') }}">
+							<i class="icon fa-rss-square fa-fw" aria-hidden="true"></i><span>{{ lang('BLOG_FEED_ATOM') }}</span>
+						</a>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+	{% endif %}
+</aside>

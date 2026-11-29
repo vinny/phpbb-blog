@@ -1,21 +1,19 @@
-/* Minimal scoped styles for vinny/blog (Prosilver-first) */
+/* Scoped Prosilver-first styles for vinny/blog */
+
+.vinny-blog-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 280px;
+	gap: 16px;
+	align-items: start;
+}
+
+.vinny-blog-main {
+	min-width: 0;
+}
 
 .vinny-blog-postbody {
 	width: 100%;
 	float: none;
-}
-
-.vinny-blog-cat-list {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 6px;
-}
-
-.vinny-blog-cat-list li.active .button {
-	font-weight: 700;
 }
 
 .vinny-blog-featured-image {
@@ -49,19 +47,6 @@
 	margin-bottom: 10px;
 }
 
-.vinny-blog-header-row {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: 8px;
-}
-
-.vinny-blog-feeds {
-	display: flex;
-	gap: 6px;
-}
-
 .vinny-blog-post-tags {
 	margin-top: 10px;
 	display: flex;
@@ -83,10 +68,6 @@
 	font-weight: 700;
 }
 
-.vinny-blog-meta-block + .vinny-blog-meta-block {
-	margin-top: 12px;
-}
-
 .vinny-blog-related-list {
 	margin: 6px 0 0 18px;
 }
@@ -94,4 +75,135 @@
 .vinny-blog-related-date {
 	opacity: 0.75;
 	font-size: 0.9em;
+}
+
+/* Sidebar widgets */
+.vinny-blog-sidebar .vinny-blog-widget {
+	margin-bottom: 10px;
+}
+
+.vinny-blog-widget h3 {
+	margin-top: 0;
+}
+
+.vinny-blog-widget-list {
+	list-style: none;
+	margin: 6px 0 0;
+	padding: 0;
+}
+
+.vinny-blog-widget-list li {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 4px 0;
+	border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.vinny-blog-widget-list li:last-child {
+	border-bottom: 0;
+}
+
+.vinny-blog-widget-list li.active > a {
+	font-weight: 700;
+}
+
+.vinny-blog-count {
+	font-size: 0.85em;
+	opacity: 0.75;
+}
+
+.vinny-blog-recent-list {
+	list-style: none;
+	margin: 6px 0 0;
+	padding: 0;
+}
+
+.vinny-blog-recent-list li {
+	padding: 5px 0;
+	border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.vinny-blog-recent-list li:last-child {
+	border-bottom: 0;
+}
+
+.vinny-blog-recent-date {
+	display: block;
+	font-size: 0.85em;
+	opacity: 0.75;
+	margin-top: 2px;
+}
+
+.vinny-blog-feeds {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 6px;
+}
+
+/* Archives calendar */
+.vinny-blog-calendar-wrap {
+	margin-top: 6px;
+}
+
+.vinny-blog-calendar {
+	width: 100%;
+	border-collapse: collapse;
+	table-layout: fixed;
+	text-align: center;
+	font-size: 0.92em;
+}
+
+.vinny-blog-calendar caption {
+	font-weight: 700;
+	padding: 4px 0 6px;
+}
+
+.vinny-blog-calendar th,
+.vinny-blog-calendar td {
+	padding: 4px 2px;
+}
+
+.vinny-blog-calendar th {
+	font-size: 0.85em;
+	opacity: 0.75;
+	border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.vinny-blog-calendar td.has-posts a {
+	display: inline-block;
+	min-width: 24px;
+	padding: 2px 4px;
+	border-radius: 3px;
+	font-weight: 700;
+	background-color: rgba(16, 82, 137, 0.14);
+}
+
+.vinny-blog-calendar td.today {
+	outline: 1px solid rgba(16, 82, 137, 0.45);
+	border-radius: 3px;
+}
+
+.vinny-blog-calendar td.active a {
+	text-decoration: underline;
+}
+
+.vinny-blog-calendar-nav {
+	display: flex;
+	justify-content: space-between;
+	font-size: 0.85em;
+	margin-top: 6px;
+}
+
+.vinny-blog-archive-list {
+	margin-top: 10px;
+	padding-top: 8px;
+	border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+@media (max-width: 900px) {
+	.vinny-blog-layout {
+		grid-template-columns: 1fr;
+	}
 }

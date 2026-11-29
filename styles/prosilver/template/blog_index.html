@@ -1,154 +1,103 @@
 {% INCLUDE 'overall_header.html' %}
 
 <div class="vinny-blog-header">
-	<div class="vinny-blog-header-row">
-		<h2 class="forum-title">{{ BLOG_HEADING }}</h2>
-		<div class="vinny-blog-feeds">
-			<a href="{{ U_BLOG_FEED_RSS }}" class="button" title="{{ lang('BLOG_FEED_RSS')|e('html_attr') }}">
-				<i class="icon fa-rss fa-fw" aria-hidden="true"></i><span>{{ lang('BLOG_FEED_RSS') }}</span>
-			</a>
-			<a href="{{ U_BLOG_FEED_ATOM }}" class="button" title="{{ lang('BLOG_FEED_ATOM')|e('html_attr') }}">
-				<i class="icon fa-rss-square fa-fw" aria-hidden="true"></i><span>{{ lang('BLOG_FEED_ATOM') }}</span>
-			</a>
-		</div>
-	</div>
+	<h2 class="forum-title">{{ BLOG_HEADING }}</h2>
 	{% if BLOG_SUB_DESCRIPTION %}
 		<p>{{ BLOG_SUB_DESCRIPTION }}</p>
 	{% endif %}
 </div>
 
-{% if loops.blog_categories|length %}
-	<div class="panel vinny-blog-categories">
-		<div class="inner">
-			<ul class="vinny-blog-cat-list">
-				<li{% if not S_IS_FILTERED %} class="active"{% endif %}>
-					<a href="{{ U_BLOG_INDEX }}" class="button">{{ lang('BLOG_ALL_CATEGORIES') }}</a>
-				</li>
-				{% for cat in loops.blog_categories %}
-					<li{% if cat.S_ACTIVE %} class="active"{% endif %}>
-						<a href="{{ cat.U_CATEGORY }}" class="button">{{ cat.NAME }} ({{ cat.POST_COUNT }})</a>
-					</li>
-				{% endfor %}
-			</ul>
-		</div>
-	</div>
-{% endif %}
-
-{% if loops.pagination|length %}
-	<div class="action-bar bar-top">
-		<div class="pagination">
-			{{ TOTAL_POSTS }}
-			{% INCLUDE 'pagination.html' %}
-		</div>
-	</div>
-{% endif %}
-
-{% for post in loops.blog_posts %}
-	<article class="post {% if loop.index is odd %}bg1{% else %}bg2{% endif %} vinny-blog-post-card">
-		<div class="inner">
-			<div class="postbody vinny-blog-postbody">
-				<h3 class="first">
-					<a href="{{ post.U_VIEW }}">{{ post.TITLE }}</a>
-					{% if post.S_STICKY %}
-						<span class="badge vinny-blog-badge">{{ lang('BLOG_STICKY') }}</span>
-					{% endif %}
-				</h3>
-
-				<p class="author">
-					<i class="icon fa-clock-o fa-fw" aria-hidden="true"></i>
-					{{ post.DATE }}
-					&bull;
-					{{ lang('BLOG_POSTED_BY', post.AUTHOR_FULL)|raw }}
-					{% if post.CATEGORY_NAME %}
-						&bull;
-						<a href="{{ post.U_CATEGORY }}">{{ post.CATEGORY_NAME }}</a>
-					{% endif %}
-					&bull;
-					<i class="icon fa-book fa-fw" aria-hidden="true"></i>
-					{{ post.READING_TIME }}
-					&bull;
-					<i class="icon fa-eye fa-fw" aria-hidden="true"></i>
-					{{ post.VIEWS }}
-					&bull;
-					<i class="icon fa-comments-o fa-fw" aria-hidden="true"></i>
-					{{ post.COMMENT_COUNT }}
-				</p>
-
-				{% if post.FEATURED_IMAGE %}
-					<div class="vinny-blog-featured-image">
-						<a href="{{ post.U_VIEW }}">
-							<img src="{{ post.FEATURED_IMAGE|e('html_attr') }}" alt="{{ post.TITLE|e('html_attr') }}" />
-						</a>
-					</div>
-				{% endif %}
-
-				<div class="content">
-					<p>{{ post.EXCERPT }}</p>
+<div class="vinny-blog-layout">
+	<div class="vinny-blog-main">
+		{% if loops.pagination|length %}
+			<div class="action-bar bar-top">
+				<div class="pagination">
+					{{ TOTAL_POSTS }}
+					{% INCLUDE 'pagination.html' %}
 				</div>
-
-				{% if post.tags|length %}
-					<div class="vinny-blog-post-tags">
-						<i class="icon fa-tags fa-fw" aria-hidden="true"></i>
-						{% for tag in post.tags %}
-							<a href="{{ tag.U_TAG }}" class="vinny-blog-tag">{{ tag.NAME }}</a>
-						{% endfor %}
-					</div>
-				{% endif %}
-
-				<p class="vinny-blog-readmore">
-					<a href="{{ post.U_VIEW }}" class="button">
-						<span>{{ lang('BLOG_READ_MORE') }}</span>
-						<i class="icon fa-angle-right fa-fw" aria-hidden="true"></i>
-					</a>
-				</p>
 			</div>
-		</div>
-	</article>
-{% else %}
-	<div class="panel">
-		<div class="inner">
-			<p>{{ lang('BLOG_NO_POSTS') }}</p>
-		</div>
-	</div>
-{% endfor %}
+		{% endif %}
 
-{% if loops.pagination|length %}
-	<div class="action-bar bar-bottom">
-		<div class="pagination">
-			{{ TOTAL_POSTS }}
-			{% INCLUDE 'pagination.html' %}
-		</div>
-	</div>
-{% endif %}
+		{% for post in loops.blog_posts %}
+			<article class="post {% if loop.index is odd %}bg1{% else %}bg2{% endif %} vinny-blog-post-card">
+				<div class="inner">
+					<div class="postbody vinny-blog-postbody">
+						<h3 class="first">
+							<a href="{{ post.U_VIEW }}">{{ post.TITLE }}</a>
+							{% if post.S_STICKY %}
+								<span class="badge vinny-blog-badge">{{ lang('BLOG_STICKY') }}</span>
+							{% endif %}
+						</h3>
 
-{% if loops.blog_tags|length or loops.blog_archives|length %}
-	<div class="panel vinny-blog-meta-panels">
-		<div class="inner">
-			{% if loops.blog_tags|length %}
-				<div class="vinny-blog-meta-block">
-					<h3>{{ lang('BLOG_TAGS') }}</h3>
-					<div class="vinny-blog-post-tags">
-						{% for tag in loops.blog_tags %}
-							<a href="{{ tag.U_TAG }}" class="vinny-blog-tag{% if tag.S_ACTIVE %} active{% endif %}">{{ tag.NAME }} ({{ tag.POST_COUNT }})</a>
-						{% endfor %}
+						<p class="author">
+							<i class="icon fa-clock-o fa-fw" aria-hidden="true"></i>
+							{{ post.DATE }}
+							&bull;
+							{{ lang('BLOG_POSTED_BY', post.AUTHOR_FULL)|raw }}
+							{% if post.CATEGORY_NAME %}
+								&bull;
+								<a href="{{ post.U_CATEGORY }}">{{ post.CATEGORY_NAME }}</a>
+							{% endif %}
+							&bull;
+							<i class="icon fa-book fa-fw" aria-hidden="true"></i>
+							{{ post.READING_TIME }}
+							&bull;
+							<i class="icon fa-eye fa-fw" aria-hidden="true"></i>
+							{{ post.VIEWS }}
+							&bull;
+							<i class="icon fa-comments-o fa-fw" aria-hidden="true"></i>
+							{{ post.COMMENT_COUNT }}
+						</p>
+
+						{% if post.FEATURED_IMAGE %}
+							<div class="vinny-blog-featured-image">
+								<a href="{{ post.U_VIEW }}">
+									<img src="{{ post.FEATURED_IMAGE|e('html_attr') }}" alt="{{ post.TITLE|e('html_attr') }}" />
+								</a>
+							</div>
+						{% endif %}
+
+						<div class="content">
+							<p>{{ post.EXCERPT }}</p>
+						</div>
+
+						{% if post.tags|length %}
+							<div class="vinny-blog-post-tags">
+								<i class="icon fa-tags fa-fw" aria-hidden="true"></i>
+								{% for tag in post.tags %}
+									<a href="{{ tag.U_TAG }}" class="vinny-blog-tag">{{ tag.NAME }}</a>
+								{% endfor %}
+							</div>
+						{% endif %}
+
+						<p class="vinny-blog-readmore">
+							<a href="{{ post.U_VIEW }}" class="button">
+								<span>{{ lang('BLOG_READ_MORE') }}</span>
+								<i class="icon fa-angle-right fa-fw" aria-hidden="true"></i>
+							</a>
+						</p>
 					</div>
 				</div>
-			{% endif %}
-
-			{% if loops.blog_archives|length %}
-				<div class="vinny-blog-meta-block">
-					<h3>{{ lang('BLOG_ARCHIVES') }}</h3>
-					<ul class="vinny-blog-cat-list">
-						{% for item in loops.blog_archives %}
-							<li{% if item.S_ACTIVE %} class="active"{% endif %}>
-								<a href="{{ item.U_ARCHIVE }}" class="button">{{ item.LABEL }} ({{ item.COUNT }})</a>
-							</li>
-						{% endfor %}
-					</ul>
+			</article>
+		{% else %}
+			<div class="panel">
+				<div class="inner">
+					<p>{{ lang('BLOG_NO_POSTS') }}</p>
 				</div>
-			{% endif %}
-		</div>
+			</div>
+		{% endfor %}
+
+		{% if loops.pagination|length %}
+			<div class="action-bar bar-bottom">
+				<div class="pagination">
+					{{ TOTAL_POSTS }}
+					{% INCLUDE 'pagination.html' %}
+				</div>
+			</div>
+		{% endif %}
 	</div>
-{% endif %}
+
+	{% INCLUDE '@vinny_blog/blog_sidebar.html' %}
+</div>
 
 {% INCLUDE 'overall_footer.html' %}

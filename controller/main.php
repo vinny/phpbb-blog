@@ -186,25 +186,32 @@ class main
 	}
 
 	/**
-	* Display published posts archived by year and optional month.
+	* Display published posts archived by year, optional month, and optional day.
 	*
 	* @param int $year
 	* @param int $month
+	* @param int $day
 	* @return Response
 	*/
-	public function archive($year, $month = 0)
+	public function archive($year, $month = 0, $day = 0)
 	{
 		$this->check_access();
 
 		$year = (int) $year;
 		$month = (int) $month;
+		$day = (int) $day;
 
-		if ($year < 1970 || $year > 2100 || $month < 0 || $month > 12)
+		if ($year < 1970 || $year > 2100 || $month < 0 || $month > 12 || $day < 0 || $day > 31)
 		{
 			throw new http_exception(404, 'BLOG_ARCHIVE_NOT_FOUND');
 		}
 
-		return $this->render_post_list(null, null, $year, $month);
+		if ($day > 0 && ($month === 0 || !checkdate($month, $day, $year)))
+		{
+			throw new http_exception(404, 'BLOG_ARCHIVE_NOT_FOUND');
+		}
+
+		return $this->render_post_list(null, null, $year, $month, $day);
 	}
 
 	/**
@@ -248,7 +255,7 @@ class main
 			$this->helper->route('vinny_blog_post', ['slug' => $post->get_slug()])
 		);
 
-		$this->assign_categories($categories, $category ? $category->get_id() : 0);
+		$this->assign_sidebar($categories, $category ? $category->get_id() : 0);
 
 		$post_tags = $this->tag_operator->get_tags_for_post($post->get_id());
 		foreach ($post_tags as $tag)
@@ -421,13 +428,15 @@ class main
 	* @param tag_entity|null $active_tag
 	* @param int $archive_year
 	* @param int $archive_month
+	* @param int $archive_day
 	* @return Response
 	*/
 	protected function render_post_list(
 		category_entity $active_category = null,
 		tag_entity $active_tag = null,
 		$archive_year = 0,
-		$archive_month = 0
+		$archive_month = 0,
+		$archive_day = 0
 	)
 	{
 		$start = max(0, $this->request->variable('start', 0));
@@ -448,14 +457,16 @@ class main
 			if ($archive_month > 0)
 			{
 				$filters['month'] = $archive_month;
+				if ($archive_day > 0)
+				{
+					$filters['day'] = $archive_day;
+				}
 			}
 		}
 
 		$posts = $this->post_operator->get_posts($filters, $limit, $start);
 		$total_posts = $this->post_operator->count_posts($filters);
 		$categories = $this->category_operator->get_categories();
-		$all_tags = $this->tag_operator->get_tags();
-		$archives = $this->post_operator->get_archive_months();
 
 		$author_ids = [];
 		$post_ids = [];
@@ -524,12 +535,21 @@ class main
 		}
 		else if ($archive_year > 0)
 		{
-			if ($archive_month > 0)
+			if ($archive_month > 0 && $archive_day > 0)
 			{
-				$month_padded = sprintf('%02d', $archive_month);
+				$base_url = $this->helper->route('vinny_blog_archive_day', [
+					'year'	=> $archive_year,
+					'month'	=> sprintf('%02d', $archive_month),
+					'day'	=> sprintf('%02d', $archive_day),
+				]);
+				$ts = gmmktime(12, 0, 0, $archive_month, $archive_day, $archive_year);
+				$label = $this->user->format_date($ts, 'F j, Y');
+			}
+			else if ($archive_month > 0)
+			{
 				$base_url = $this->helper->route('vinny_blog_archive_month', [
 					'year'	=> $archive_year,
-					'month'	=> $month_padded,
+					'month'	=> sprintf('%02d', $archive_month),
 				]);
 				$label = $this->format_archive_label($archive_year, $archive_month);
 			}
@@ -560,30 +580,14 @@ class main
 			$this->add_breadcrumb($heading, $base_url);
 		}
 
-		$this->assign_categories($categories, $active_category ? $active_category->get_id() : 0);
-
-		foreach ($all_tags as $tag)
-		{
-			$this->template->assign_block_vars('blog_tags', [
-				'NAME'			=> $tag->get_name(),
-				'POST_COUNT'	=> $tag->get_post_count(),
-				'S_ACTIVE'		=> ($active_tag && $active_tag->get_id() === $tag->get_id()),
-				'U_TAG'			=> $this->helper->route('vinny_blog_tag', ['slug' => $tag->get_slug()]),
-			]);
-		}
-
-		foreach ($archives as $item)
-		{
-			$this->template->assign_block_vars('blog_archives', [
-				'LABEL'		=> $this->format_archive_label($item['year'], $item['month']),
-				'COUNT'		=> $item['count'],
-				'S_ACTIVE'	=> ($archive_year === $item['year'] && $archive_month === $item['month']),
-				'U_ARCHIVE'	=> $this->helper->route('vinny_blog_archive_month', [
-					'year'	=> $item['year'],
-					'month'	=> sprintf('%02d', $item['month']),
-				]),
-			]);
-		}
+		$this->assign_sidebar(
+			$categories,
+			$active_category ? $active_category->get_id() : 0,
+			$active_tag ? $active_tag->get_id() : 0,
+			$archive_year,
+			$archive_month,
+			$archive_day
+		);
 
 		$seo_meta = $this->seo_service->build_index_meta(
 			$page_title,
@@ -609,6 +613,184 @@ class main
 	}
 
 	/**
+	* Populate all reusable sidebar blocks (categories, recent posts, tags, calendar, archives).
+	*
+	* @param category_entity[] $categories
+	* @param int $active_category_id
+	* @param int $active_tag_id
+	* @param int $archive_year
+	* @param int $archive_month
+	* @param int $archive_day
+	* @return void
+	*/
+	protected function assign_sidebar(
+		array $categories,
+		$active_category_id = 0,
+		$active_tag_id = 0,
+		$archive_year = 0,
+		$archive_month = 0,
+		$archive_day = 0
+	)
+	{
+		// Categories
+		foreach ($categories as $category)
+		{
+			$this->template->assign_block_vars('blog_categories', [
+				'ID'			=> $category->get_id(),
+				'NAME'			=> $category->get_name(),
+				'POST_COUNT'	=> $category->get_post_count(),
+				'S_ACTIVE'		=> ($category->get_id() === (int) $active_category_id),
+				'U_CATEGORY'	=> $this->helper->route('vinny_blog_category', ['slug' => $category->get_slug()]),
+			]);
+		}
+
+		// Recent posts
+		$recent_posts = $this->post_operator->get_posts(['published_only' => true], 5, 0);
+		foreach ($recent_posts as $recent)
+		{
+			$this->template->assign_block_vars('blog_recent_posts', [
+				'TITLE'		=> $recent->get_title(),
+				'DATE'		=> $this->user->format_date($recent->get_published_time() ?: $recent->get_created_time(), 'M j, Y'),
+				'U_VIEW'	=> $this->helper->route('vinny_blog_post', ['slug' => $recent->get_slug()]),
+			]);
+		}
+
+		// Tags
+		$all_tags = $this->tag_operator->get_tags();
+		foreach ($all_tags as $tag)
+		{
+			$this->template->assign_block_vars('blog_tags', [
+				'NAME'			=> $tag->get_name(),
+				'POST_COUNT'	=> $tag->get_post_count(),
+				'S_ACTIVE'		=> ($tag->get_id() === (int) $active_tag_id),
+				'U_TAG'			=> $this->helper->route('vinny_blog_tag', ['slug' => $tag->get_slug()]),
+			]);
+		}
+
+		// Archives (monthly list + calendar widget)
+		$archives = $this->post_operator->get_archive_months();
+		foreach ($archives as $item)
+		{
+			$this->template->assign_block_vars('blog_archives', [
+				'LABEL'		=> $this->format_archive_label($item['year'], $item['month']),
+				'COUNT'		=> $item['count'],
+				'S_ACTIVE'	=> ($archive_year === $item['year'] && $archive_month === $item['month'] && $archive_day === 0),
+				'U_ARCHIVE'	=> $this->helper->route('vinny_blog_archive_month', [
+					'year'	=> $item['year'],
+					'month'	=> sprintf('%02d', $item['month']),
+				]),
+			]);
+		}
+
+		$this->assign_calendar($archives, $archive_year, $archive_month, $archive_day);
+	}
+
+	/**
+	* Build monthly archive calendar grid with clickable post days and prev/next month links.
+	*
+	* @param array $archives
+	* @param int $archive_year
+	* @param int $archive_month
+	* @param int $archive_day
+	* @return void
+	*/
+	protected function assign_calendar(array $archives, $archive_year = 0, $archive_month = 0, $archive_day = 0)
+	{
+		$cal_year = ($archive_year > 0 && $archive_month > 0) ? $archive_year : (int) gmdate('Y');
+		$cal_month = ($archive_year > 0 && $archive_month > 0) ? $archive_month : (int) gmdate('n');
+
+		$today_y = (int) gmdate('Y');
+		$today_m = (int) gmdate('n');
+		$today_d = (int) gmdate('j');
+
+		$post_days = $this->post_operator->get_published_days_in_month($cal_year, $cal_month);
+		$first_day_ts = gmmktime(12, 0, 0, $cal_month, 1, $cal_year);
+		$start_weekday = (int) gmdate('w', $first_day_ts); // 0 = Sunday .. 6 = Saturday
+		$days_in_month = (int) gmdate('t', $first_day_ts);
+
+		$cells = [];
+		for ($i = 0; $i < $start_weekday; $i++)
+		{
+			$cells[] = null;
+		}
+		for ($d = 1; $d <= $days_in_month; $d++)
+		{
+			$cells[] = $d;
+		}
+		while (count($cells) % 7 !== 0)
+		{
+			$cells[] = null;
+		}
+
+		$weeks = array_chunk($cells, 7);
+		foreach ($weeks as $week)
+		{
+			$this->template->assign_block_vars('blog_calendar_weeks', []);
+
+			foreach ($week as $day)
+			{
+				$count = ($day !== null && isset($post_days[$day])) ? $post_days[$day] : 0;
+
+				$this->template->assign_block_vars('blog_calendar_weeks.days', [
+					'DAY'			=> $day !== null ? $day : '',
+					'S_EMPTY'		=> ($day === null),
+					'S_TODAY'		=> ($day !== null && $cal_year === $today_y && $cal_month === $today_m && $day === $today_d),
+					'S_ACTIVE'		=> ($day !== null && $cal_year === $archive_year && $cal_month === $archive_month && $day === $archive_day),
+					'S_HAS_POSTS'	=> ($count > 0),
+					'TITLE'			=> $count > 0 ? $this->language->lang('BLOG_CALENDAR_POSTS_ON_DAY', $count) : '',
+					'U_DAY'			=> $count > 0
+						? $this->helper->route('vinny_blog_archive_day', [
+							'year'	=> $cal_year,
+							'month'	=> sprintf('%02d', $cal_month),
+							'day'	=> sprintf('%02d', $day),
+						])
+						: '',
+				]);
+			}
+		}
+
+		// Find nearest previous and next archive months that contain posts
+		$current_ym = ($cal_year * 100) + $cal_month;
+		$prev_archive = null;
+		$next_archive = null;
+
+		foreach ($archives as $item)
+		{
+			$ym = ($item['year'] * 100) + $item['month'];
+			if ($ym < $current_ym && $prev_archive === null)
+			{
+				$prev_archive = $item;
+			}
+			if ($ym > $current_ym)
+			{
+				$next_archive = $item;
+			}
+		}
+
+		$this->template->assign_vars([
+			'CALENDAR_TITLE'		=> $this->format_archive_label($cal_year, $cal_month),
+			'U_CALENDAR_MONTH'		=> $this->helper->route('vinny_blog_archive_month', [
+				'year'	=> $cal_year,
+				'month'	=> sprintf('%02d', $cal_month),
+			]),
+			'U_CALENDAR_PREV'		=> $prev_archive
+				? $this->helper->route('vinny_blog_archive_month', [
+					'year'	=> $prev_archive['year'],
+					'month'	=> sprintf('%02d', $prev_archive['month']),
+				])
+				: '',
+			'CALENDAR_PREV_LABEL'	=> $prev_archive ? $this->format_archive_label($prev_archive['year'], $prev_archive['month']) : '',
+			'U_CALENDAR_NEXT'		=> $next_archive
+				? $this->helper->route('vinny_blog_archive_month', [
+					'year'	=> $next_archive['year'],
+					'month'	=> sprintf('%02d', $next_archive['month']),
+				])
+				: '',
+			'CALENDAR_NEXT_LABEL'	=> $next_archive ? $this->format_archive_label($next_archive['year'], $next_archive['month']) : '',
+		]);
+	}
+
+	/**
 	* Verify blog is enabled and user has view permission.
 	*
 	* @throws http_exception
@@ -624,27 +806,6 @@ class main
 		if (!$this->auth->acl_get('u_blog_view'))
 		{
 			throw new http_exception(403, 'BLOG_NO_PERMISSION');
-		}
-	}
-
-	/**
-	* Assign category list block variables for navigation.
-	*
-	* @param category_entity[] $categories
-	* @param int $active_id
-	* @return void
-	*/
-	protected function assign_categories(array $categories, $active_id = 0)
-	{
-		foreach ($categories as $category)
-		{
-			$this->template->assign_block_vars('blog_categories', [
-				'ID'			=> $category->get_id(),
-				'NAME'			=> $category->get_name(),
-				'POST_COUNT'	=> $category->get_post_count(),
-				'S_ACTIVE'		=> ($category->get_id() === (int) $active_id),
-				'U_CATEGORY'	=> $this->helper->route('vinny_blog_category', ['slug' => $category->get_slug()]),
-			]);
 		}
 	}
 

@@ -25,3 +25,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Estimated reading time and cached view counter (`service\view_counter`) with per-visitor deduplication and bot filtering.
 - Cached RSS 2.0 (`/blog/feed`) and Atom 1.0 (`/blog/feed/atom`) feeds (`controller\feed`) with automatic cache invalidation.
 - Monthly and yearly post archives (`/blog/archive/{year}` and `/blog/archive/{year}/{month}`) with cached archive counts.
+- Two-column Prosilver blog layout (`blog_index.html` and `blog_view.html`) with a reusable WordPress-style sidebar (`blog_sidebar.html`) featuring categories, recent posts, tags, clickable daily archive calendar (`/blog/archive/{year}/{month}/{day}`), monthly archive list, and RSS/Atom feed links.
