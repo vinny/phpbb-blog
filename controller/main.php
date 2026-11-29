@@ -293,7 +293,7 @@ class main
 			&& !$is_comment_mod;
 
 		$comment_start = max(0, $this->request->variable('start', 0));
-		$comment_limit = 20;
+		$comment_limit = max(1, isset($this->config['vinny_blog_comments_per_page']) ? (int) $this->config['vinny_blog_comments_per_page'] : 20);
 
 		$approved_comments = $this->comment_operator->get_comments([
 			'post_id'	=> $post->get_id(),

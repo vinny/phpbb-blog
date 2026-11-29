@@ -26,3 +26,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Cached RSS 2.0 (`/blog/feed`) and Atom 1.0 (`/blog/feed/atom`) feeds (`controller\feed`) with automatic cache invalidation.
 - Monthly and yearly post archives (`/blog/archive/{year}` and `/blog/archive/{year}/{month}`) with cached archive counts.
 - Two-column Prosilver blog layout (`blog_index.html` and `blog_view.html`) with a reusable WordPress-style sidebar (`blog_sidebar.html`) featuring categories, recent posts, tags, clickable daily archive calendar (`/blog/archive/{year}/{month}/{day}`), monthly archive list, and RSS/Atom feed links.
+- ACP `Comments per page` setting (`vinny_blog_comments_per_page`) controlling comment pagination on post pages.

@@ -173,6 +173,7 @@ class acp
 
 			$blog_title = trim($this->request->variable('vinny_blog_title', '', true));
 			$posts_per_page = $this->request->variable('vinny_blog_posts_per_page', 10);
+			$comments_per_page = $this->request->variable('vinny_blog_comments_per_page', 20);
 
 			if ($blog_title === '')
 			{
@@ -184,12 +185,18 @@ class acp
 				$errors[] = $this->language->lang('ACP_BLOG_ERROR_POSTS_PER_PAGE');
 			}
 
+			if ($comments_per_page < 1 || $comments_per_page > 100)
+			{
+				$errors[] = $this->language->lang('ACP_BLOG_ERROR_COMMENTS_PER_PAGE');
+			}
+
 			if (empty($errors))
 			{
 				$this->config->set('vinny_blog_enabled', $this->request->variable('vinny_blog_enabled', 0));
 				$this->config->set('vinny_blog_title', $blog_title);
 				$this->config->set('vinny_blog_description', trim($this->request->variable('vinny_blog_description', '', true)));
 				$this->config->set('vinny_blog_posts_per_page', $posts_per_page);
+				$this->config->set('vinny_blog_comments_per_page', $comments_per_page);
 				$this->config->set('vinny_blog_comments_enabled', $this->request->variable('vinny_blog_comments_enabled', 0));
 				$this->config->set('vinny_blog_comments_approval', $this->request->variable('vinny_blog_comments_approval', 0));
 
@@ -206,6 +213,7 @@ class acp
 			'VINNY_BLOG_TITLE'				=> $this->config['vinny_blog_title'],
 			'VINNY_BLOG_DESCRIPTION'		=> $this->config['vinny_blog_description'],
 			'VINNY_BLOG_POSTS_PER_PAGE'		=> (int) $this->config['vinny_blog_posts_per_page'],
+			'VINNY_BLOG_COMMENTS_PER_PAGE'	=> isset($this->config['vinny_blog_comments_per_page']) ? (int) $this->config['vinny_blog_comments_per_page'] : 20,
 			'VINNY_BLOG_COMMENTS_ENABLED'	=> (bool) $this->config['vinny_blog_comments_enabled'],
 			'VINNY_BLOG_COMMENTS_APPROVAL'	=> (bool) $this->config['vinny_blog_comments_approval'],
 			'U_ACTION'						=> $this->u_action,

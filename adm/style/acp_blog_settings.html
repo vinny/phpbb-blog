@@ -56,6 +56,11 @@
 				<label><input type="radio" class="radio" name="vinny_blog_comments_approval" value="0"{% if not VINNY_BLOG_COMMENTS_APPROVAL %} checked="checked"{% endif %} /> {{ lang('NO') }}</label>
 			</dd>
 		</dl>
+
+		<dl>
+			<dt><label for="vinny_blog_comments_per_page">{{ lang('ACP_BLOG_COMMENTS_PER_PAGE') }}{{ lang('COLON') }}</label><br /><span>{{ lang('ACP_BLOG_COMMENTS_PER_PAGE_EXPLAIN') }}</span></dt>
+			<dd><input type="number" id="vinny_blog_comments_per_page" name="vinny_blog_comments_per_page" value="{{ VINNY_BLOG_COMMENTS_PER_PAGE }}" min="1" max="100" /></dd>
+		</dl>
 	</fieldset>
 
 	<fieldset class="submit-buttons">

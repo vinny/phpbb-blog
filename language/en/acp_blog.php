@@ -34,10 +34,13 @@ $lang = array_merge($lang, [
 	'ACP_BLOG_COMMENTS_ENABLED_EXPLAIN'	=> 'Allow users with permission to comment on blog posts.',
 	'ACP_BLOG_COMMENTS_APPROVAL'		=> 'Require comment approval',
 	'ACP_BLOG_COMMENTS_APPROVAL_EXPLAIN'=> 'Hold new comments for moderation before displaying them publicly.',
+	'ACP_BLOG_COMMENTS_PER_PAGE'		=> 'Comments per page',
+	'ACP_BLOG_COMMENTS_PER_PAGE_EXPLAIN'=> 'Number of comments displayed per page on a post (1 to 100).',
 	'ACP_BLOG_SETTINGS_SAVED'			=> 'Blog settings have been updated.',
 
 	'ACP_BLOG_ERROR_TITLE_EMPTY'			=> 'Blog title cannot be empty.',
 	'ACP_BLOG_ERROR_POSTS_PER_PAGE'			=> 'Posts per page must be between 1 and 100.',
+	'ACP_BLOG_ERROR_COMMENTS_PER_PAGE'		=> 'Comments per page must be between 1 and 100.',
 	'ACP_BLOG_ERROR_POST_NOT_FOUND'			=> 'The requested post could not be found.',
 	'ACP_BLOG_ERROR_POST_TITLE_EMPTY'		=> 'Post title cannot be empty.',
 	'ACP_BLOG_ERROR_POST_CONTENT_EMPTY'		=> 'Post content cannot be empty.',
