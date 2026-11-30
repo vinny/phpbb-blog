@@ -2,6 +2,10 @@ vinny_blog_index:
     path: /blog
     defaults: { _controller: vinny.blog.controller.main:index }
 
+vinny_blog_search:
+    path: /blog/search
+    defaults: { _controller: vinny.blog.controller.main:search }
+
 vinny_blog_feed_atom:
     path: /blog/feed/atom
     defaults: { _controller: vinny.blog.controller.feed:atom }

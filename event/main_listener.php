@@ -128,6 +128,7 @@ class main_listener implements EventSubscriberInterface
 		$permissions = $event['permissions'];
 
 		$permissions['u_blog_view'] = ['lang' => 'ACL_U_BLOG_VIEW', 'cat' => 'blog'];
+		$permissions['u_blog_search'] = ['lang' => 'ACL_U_BLOG_SEARCH', 'cat' => 'blog'];
 		$permissions['u_blog_comment'] = ['lang' => 'ACL_U_BLOG_COMMENT', 'cat' => 'blog'];
 		$permissions['u_blog_comment_noapprove'] = ['lang' => 'ACL_U_BLOG_COMMENT_NOAPPROVE', 'cat' => 'blog'];
 		$permissions['m_blog_comment'] = ['lang' => 'ACL_M_BLOG_COMMENT', 'cat' => 'blog'];

@@ -148,6 +148,26 @@ class main
 	}
 
 	/**
+	* Search published blog posts by keyword.
+	*
+	* @throws http_exception
+	* @return Response
+	*/
+	public function search()
+	{
+		$this->check_access();
+
+		if (!$this->auth->acl_get('u_blog_search'))
+		{
+			throw new http_exception(403, 'BLOG_SEARCH_NO_PERMISSION');
+		}
+
+		$query = trim($this->request->variable('q', '', true));
+
+		return $this->render_post_list(null, null, 0, 0, 0, $query);
+	}
+
+	/**
 	* Display published posts filtered by category slug.
 	*
 	* @param string $slug
@@ -435,7 +455,8 @@ class main
 		tag_entity $active_tag = null,
 		$archive_year = 0,
 		$archive_month = 0,
-		$archive_day = 0
+		$archive_day = 0,
+		$search_query = ''
 	)
 	{
 		$start = max(0, $this->request->variable('start', 0));
@@ -461,6 +482,10 @@ class main
 					$filters['day'] = $archive_day;
 				}
 			}
+		}
+		if ($search_query !== '')
+		{
+			$filters['search'] = $search_query;
 		}
 
 		$posts = $this->post_operator->get_posts($filters, $limit, $start);
@@ -560,6 +585,13 @@ class main
 			$sub_desc = '';
 			$page_title = $heading . ' - ' . $blog_title;
 		}
+		else if ($search_query !== '')
+		{
+			$base_url = $this->helper->route('vinny_blog_search', ['q' => $search_query]);
+			$heading = $this->language->lang('BLOG_SEARCH_HEADING', $search_query);
+			$sub_desc = '';
+			$page_title = $heading . ' - ' . $blog_title;
+		}
 		else
 		{
 			$base_url = $this->helper->route('vinny_blog_index');
@@ -573,7 +605,7 @@ class main
 		{
 			$this->add_breadcrumb($active_category->get_name(), $base_url);
 		}
-		else if ($active_tag || $archive_year > 0)
+		else if ($active_tag || $archive_year > 0 || $search_query !== '')
 		{
 			$this->add_breadcrumb($heading, $base_url);
 		}
@@ -584,7 +616,8 @@ class main
 			$active_tag ? $active_tag->get_id() : 0,
 			$archive_year,
 			$archive_month,
-			$archive_day
+			$archive_day,
+			$search_query
 		);
 
 		$seo_meta = $this->seo_service->build_index_meta(
@@ -599,7 +632,7 @@ class main
 			'BLOG_TITLE'				=> $blog_title,
 			'BLOG_HEADING'				=> $heading,
 			'BLOG_SUB_DESCRIPTION'		=> $sub_desc,
-			'S_IS_FILTERED'				=> ($active_category !== null || $active_tag !== null || $archive_year > 0),
+			'S_IS_FILTERED'				=> ($active_category !== null || $active_tag !== null || $archive_year > 0 || $search_query !== ''),
 			'TOTAL_POSTS'				=> $this->language->lang('BLOG_TOTAL_POSTS', $total_posts),
 			'PAGE_NUMBER'				=> $this->pagination->on_page($total_posts, $limit, $start),
 			'U_BLOG_INDEX'				=> $this->helper->route('vinny_blog_index'),
@@ -627,9 +660,15 @@ class main
 		$active_tag_id = 0,
 		$archive_year = 0,
 		$archive_month = 0,
-		$archive_day = 0
+		$archive_day = 0,
+		$search_query = ''
 	)
 	{
+		$this->template->assign_vars([
+			'S_CAN_SEARCH'		=> $this->auth->acl_get('u_blog_search'),
+			'U_BLOG_SEARCH'		=> $this->helper->route('vinny_blog_search'),
+			'BLOG_SEARCH_QUERY'	=> $search_query,
+		]);
 		// Categories
 		foreach ($categories as $category)
 		{

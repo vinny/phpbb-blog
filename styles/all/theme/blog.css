@@ -76,6 +76,17 @@
 	margin-bottom: 10px;
 }
 
+.vinny-blog-search-form {
+	display: flex;
+	gap: 4px;
+	margin-top: 6px;
+}
+
+.vinny-blog-search-form .inputbox {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
 .vinny-blog-widget h3 {
 	margin-top: 0;
 }

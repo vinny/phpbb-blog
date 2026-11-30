@@ -43,6 +43,7 @@ class m3_permissions extends \phpbb\db\migration\migration
 		return [
 			// Add permissions
 			['permission.add', ['u_blog_view']],
+			['permission.add', ['u_blog_search']],
 			['permission.add', ['u_blog_comment']],
 			['permission.add', ['u_blog_comment_noapprove']],
 			['permission.add', ['m_blog_comment']],
@@ -58,13 +59,17 @@ class m3_permissions extends \phpbb\db\migration\migration
 
 			// Assign user role permissions
 			['permission.permission_set', ['ROLE_USER_FULL', 'u_blog_view']],
+			['permission.permission_set', ['ROLE_USER_FULL', 'u_blog_search']],
 			['permission.permission_set', ['ROLE_USER_FULL', 'u_blog_comment']],
 			['permission.permission_set', ['ROLE_USER_STANDARD', 'u_blog_view']],
+			['permission.permission_set', ['ROLE_USER_STANDARD', 'u_blog_search']],
 			['permission.permission_set', ['ROLE_USER_STANDARD', 'u_blog_comment']],
 
 			// Assign default group permissions
 			['permission.permission_set', ['GUESTS', 'u_blog_view', 'group']],
+			['permission.permission_set', ['GUESTS', 'u_blog_search', 'group']],
 			['permission.permission_set', ['REGISTERED', 'u_blog_view', 'group']],
+			['permission.permission_set', ['REGISTERED', 'u_blog_search', 'group']],
 			['permission.permission_set', ['REGISTERED', 'u_blog_comment', 'group']],
 		];
 	}

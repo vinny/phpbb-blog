@@ -495,6 +495,15 @@ class post
 			$where[] = 'p.post_published < ' . $end;
 		}
 
+		if (isset($filters['search']) && trim((string) $filters['search']) !== '')
+		{
+			$term = utf8_strtolower(trim((string) $filters['search']));
+			$like = $this->db->sql_like_expression(
+				$this->db->get_any_char() . $this->db->sql_escape($term) . $this->db->get_any_char()
+			);
+			$where[] = '(LOWER(p.post_title) ' . $like . ' OR LOWER(p.post_excerpt) ' . $like . ' OR LOWER(p.post_content) ' . $like . ')';
+		}
+
 		return !empty($where) ? ' WHERE ' . implode(' AND ', $where) : '';
 	}
 
