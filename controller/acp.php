@@ -265,6 +265,7 @@ class acp
 				'SLUG'			=> $post->get_slug(),
 				'CATEGORY'		=> $cat_name,
 				'S_PUBLISHED'	=> $post->is_published(),
+				'S_SCHEDULED'	=> ($post->is_published() && $post->get_published_time() > time()),
 				'S_STICKY'		=> $post->is_sticky(),
 				'VIEWS'			=> $post->get_views(),
 				'COMMENTS'		=> $post->get_comment_count(),
@@ -339,6 +340,13 @@ class acp
 			$form_tags = implode(', ', $tag_names);
 		}
 		$form_status = $is_edit ? $post->get_status() : ext::POST_STATUS_PUBLISHED;
+		$form_published_at = '';
+		if ($post->get_published_time() > 0)
+		{
+			$dt = $this->user->create_datetime('@' . $post->get_published_time());
+			$dt->setTimezone($this->user->timezone);
+			$form_published_at = $dt->format('Y-m-d\TH:i');
+		}
 		$form_sticky = $post->is_sticky();
 		$form_comments_enabled = $post->are_comments_enabled();
 		$form_comments_locked = $post->are_comments_locked();
@@ -362,6 +370,7 @@ class acp
 			$form_meta_title = trim($this->request->variable('meta_title', '', true));
 			$form_meta_description = trim($this->request->variable('meta_description', '', true));
 			$form_status = $this->request->variable('post_status', ext::POST_STATUS_DRAFT);
+			$form_published_at = trim($this->request->variable('post_published_at', ''));
 			$form_sticky = $this->request->variable('post_sticky', 0);
 			$form_comments_enabled = $this->request->variable('comments_enabled', 0);
 			$form_comments_locked = $this->request->variable('comments_locked', 0);
@@ -379,6 +388,20 @@ class acp
 				$errors[] = $this->language->lang('ACP_BLOG_ERROR_POST_CONTENT_EMPTY');
 			}
 
+			$published_timestamp = 0;
+			if ($form_published_at !== '')
+			{
+				$parsed_dt = \DateTime::createFromFormat('Y-m-d\TH:i', $form_published_at, $this->user->timezone);
+				if ($parsed_dt === false)
+				{
+					$errors[] = $this->language->lang('ACP_BLOG_ERROR_PUBLISH_DATE');
+				}
+				else
+				{
+					$published_timestamp = $parsed_dt->getTimestamp();
+				}
+			}
+
 			if (empty($errors))
 			{
 				$post->set_title($form_title)
@@ -389,6 +412,7 @@ class acp
 					->set_meta_title($form_meta_title)
 					->set_meta_description($form_meta_description)
 					->set_status($form_status)
+					->set_published_time($published_timestamp)
 					->set_sticky((bool) $form_sticky)
 					->set_comments_enabled((bool) $form_comments_enabled)
 					->set_comments_locked((bool) $form_comments_locked);
@@ -434,6 +458,7 @@ class acp
 			'META_TITLE'			=> $form_meta_title,
 			'META_DESCRIPTION'		=> $form_meta_description,
 			'POST_STATUS'			=> (int) $form_status,
+			'POST_PUBLISHED_AT'		=> $form_published_at,
 			'S_STATUS_DRAFT'		=> ((int) $form_status === ext::POST_STATUS_DRAFT),
 			'S_STATUS_PUBLISHED'	=> ((int) $form_status === ext::POST_STATUS_PUBLISHED),
 			'S_POST_STICKY'			=> (bool) $form_sticky,

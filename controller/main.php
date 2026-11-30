@@ -245,13 +245,14 @@ class main
 		$this->check_access();
 
 		$post = $this->post_operator->get_post_by_slug($slug);
-		if (!$post || (!$post->is_published() && !$this->auth->acl_get('a_blog')))
+		$is_scheduled = ($post && $post->is_published() && $post->get_published_time() > time());
+		if (!$post || ((!$post->is_published() || $is_scheduled) && !$this->auth->acl_get('a_blog')))
 		{
 			throw new http_exception(404, 'BLOG_POST_NOT_FOUND');
 		}
 
 		$views = $post->get_views();
-		if ($post->is_published() && $this->view_counter->record_view($post->get_id()))
+		if ($post->is_published() && !$is_scheduled && $this->view_counter->record_view($post->get_id()))
 		{
 			$views++;
 		}
@@ -406,6 +407,8 @@ class main
 			$category ? $category->get_name() : ''
 		);
 
+		$adjacent = $this->post_operator->get_adjacent_posts($post);
+
 		$this->template->assign_vars(array_merge($seo_meta, [
 			'S_VINNY_BLOG_PAGE'			=> true,
 			'BLOG_TITLE'				=> $blog_title,
@@ -424,7 +427,16 @@ class main
 			'POST_READING_TIME'			=> $this->language->lang('BLOG_READING_TIME', $reading_minutes),
 			'POST_VIEWS'				=> $this->language->lang('BLOG_TOTAL_VIEWS', $views),
 			'S_POST_DRAFT'				=> !$post->is_published(),
+			'S_POST_SCHEDULED'			=> $is_scheduled,
 			'S_POST_STICKY'				=> $post->is_sticky(),
+			'PREV_POST_TITLE'			=> $adjacent['prev'] ? $adjacent['prev']->get_title() : '',
+			'U_PREV_POST'				=> $adjacent['prev']
+				? $this->helper->route('vinny_blog_post', ['slug' => $adjacent['prev']->get_slug()])
+				: '',
+			'NEXT_POST_TITLE'			=> $adjacent['next'] ? $adjacent['next']->get_title() : '',
+			'U_NEXT_POST'				=> $adjacent['next']
+				? $this->helper->route('vinny_blog_post', ['slug' => $adjacent['next']->get_slug()])
+				: '',
 			'S_COMMENTS_ENABLED'		=> $comments_enabled,
 			'S_COMMENTS_LOCKED'			=> $comments_locked,
 			'S_CAN_COMMENT'				=> $can_comment,

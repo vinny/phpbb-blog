@@ -277,6 +277,60 @@ class post
 	}
 
 	/**
+	* Get the immediately previous and next published posts relative to a given post.
+	*
+	* @param post_entity $post
+	* @return array{prev: post_entity|null, next: post_entity|null}
+	*/
+	public function get_adjacent_posts(post_entity $post)
+	{
+		$now = time();
+		$ts = $post->get_published_time() ?: $post->get_created_time();
+		$id = $post->get_id();
+
+		$sql_prev = 'SELECT *
+			FROM ' . $this->posts_table . '
+			WHERE post_status = ' . ext::POST_STATUS_PUBLISHED . '
+				AND post_published <= ' . $now . '
+				AND (post_published < ' . $ts . ' OR (post_published = ' . $ts . ' AND post_id < ' . $id . '))
+			ORDER BY post_published DESC, post_id DESC';
+		$result = $this->db->sql_query_limit($sql_prev, 1);
+		$prev_row = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+
+		$sql_next = 'SELECT *
+			FROM ' . $this->posts_table . '
+			WHERE post_status = ' . ext::POST_STATUS_PUBLISHED . '
+				AND post_published <= ' . $now . '
+				AND (post_published > ' . $ts . ' OR (post_published = ' . $ts . ' AND post_id > ' . $id . '))
+			ORDER BY post_published ASC, post_id ASC';
+		$result = $this->db->sql_query_limit($sql_next, 1);
+		$next_row = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+
+		$prev = null;
+		if ($prev_row)
+		{
+			/** @var post_entity $prev */
+			$prev = $this->container->get('vinny.blog.entity.post');
+			$prev->import($prev_row);
+		}
+
+		$next = null;
+		if ($next_row)
+		{
+			/** @var post_entity $next */
+			$next = $this->container->get('vinny.blog.entity.post');
+			$next->import($next_row);
+		}
+
+		return [
+			'prev'	=> $prev,
+			'next'	=> $next,
+		];
+	}
+
+	/**
 	* Add a new post.
 	*
 	* @param post_entity $entity

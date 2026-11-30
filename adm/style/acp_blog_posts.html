@@ -82,6 +82,11 @@
 			</dl>
 
 			<dl>
+				<dt><label for="post_published_at">{{ lang('ACP_BLOG_POST_PUBLISH_DATE') }}{{ lang('COLON') }}</label><br /><span>{{ lang('ACP_BLOG_POST_PUBLISH_DATE_EXPLAIN') }}</span></dt>
+				<dd><input type="datetime-local" id="post_published_at" name="post_published_at" value="{{ POST_PUBLISHED_AT }}" /></dd>
+			</dl>
+
+			<dl>
 				<dt><label for="post_sticky">{{ lang('ACP_BLOG_POST_STICKY') }}{{ lang('COLON') }}</label><br /><span>{{ lang('ACP_BLOG_POST_STICKY_EXPLAIN') }}</span></dt>
 				<dd>
 					<label><input type="radio" class="radio" id="post_sticky" name="post_sticky" value="1"{% if S_POST_STICKY %} checked="checked"{% endif %} /> {{ lang('YES') }}</label>
@@ -155,7 +160,9 @@
 					</td>
 					<td>{{ post.CATEGORY }}</td>
 					<td>
-						{% if post.S_PUBLISHED %}
+						{% if post.S_SCHEDULED %}
+							{{ lang('ACP_BLOG_STATUS_SCHEDULED') }}
+						{% elseif post.S_PUBLISHED %}
 							{{ lang('ACP_BLOG_STATUS_PUBLISHED') }}
 						{% else %}
 							{{ lang('ACP_BLOG_STATUS_DRAFT') }}
