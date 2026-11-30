@@ -467,11 +467,26 @@ class acp
 			]);
 		}
 
+		$this->language->add_lang('posting');
+
+		if (!function_exists('display_custom_bbcodes'))
+		{
+			include($this->root_path . 'includes/functions_display.' . $this->php_ext);
+		}
+		display_custom_bbcodes();
+
 		$this->template->assign_vars([
 			'S_EDIT_POST'			=> true,
 			'S_IS_EDIT'				=> $is_edit,
 			'S_PREVIEW'				=> ($preview && $preview_content !== ''),
 			'PREVIEW_CONTENT'		=> $preview_content,
+			'S_BBCODE_ALLOWED'		=> true,
+			'S_BBCODE_QUOTE'		=> true,
+			'S_BBCODE_IMG'			=> true,
+			'S_BBCODE_URL'			=> true,
+			'S_BBCODE_FLASH'		=> false,
+			'S_LINKS_ALLOWED'		=> true,
+			'S_SMILIES_ALLOWED'		=> true,
 			'S_ERROR'				=> !empty($errors),
 			'ERROR_MSG'				=> implode('<br />', $errors),
 			'POST_TITLE'			=> $form_title,

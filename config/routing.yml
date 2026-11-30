@@ -47,11 +47,6 @@ vinny_blog_tag:
     requirements:
         slug: '[a-z0-9-]+'
 
-vinny_blog_comment_preview:
-    path: /blog/comment/preview
-    defaults: { _controller: vinny.blog.controller.comment:preview }
-    methods: [POST]
-
 vinny_blog_comment_report:
     path: /blog/comment/{id}/report
     defaults: { _controller: vinny.blog.controller.comment:report }

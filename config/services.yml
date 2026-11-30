@@ -107,6 +107,8 @@ services:
             - '@vinny.blog.operator.tag'
             - '@vinny.blog.service.seo'
             - '@vinny.blog.service.view_counter'
+            - '%core.root_path%'
+            - '%core.php_ext%'
 
     vinny.blog.controller.comment:
         class: vinny\blog\controller\comment

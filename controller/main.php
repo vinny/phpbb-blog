@@ -81,6 +81,12 @@ class main
 	/** @var view_counter */
 	protected $view_counter;
 
+	/** @var string */
+	protected $root_path;
+
+	/** @var string */
+	protected $php_ext;
+
 	/**
 	* Constructor
 	*
@@ -99,6 +105,8 @@ class main
 	* @param tag_operator $tag_operator
 	* @param seo_service $seo_service
 	* @param view_counter $view_counter
+	* @param string $root_path
+	* @param string $php_ext
 	*/
 	public function __construct(
 		auth $auth,
@@ -115,7 +123,9 @@ class main
 		comment_operator $comment_operator,
 		tag_operator $tag_operator,
 		seo_service $seo_service,
-		view_counter $view_counter
+		view_counter $view_counter,
+		$root_path,
+		$php_ext
 	)
 	{
 		$this->auth = $auth;
@@ -133,6 +143,8 @@ class main
 		$this->tag_operator = $tag_operator;
 		$this->seo_service = $seo_service;
 		$this->view_counter = $view_counter;
+		$this->root_path = $root_path;
+		$this->php_ext = $php_ext;
 	}
 
 	/**
@@ -394,8 +406,31 @@ class main
 			]);
 		}
 
+		$comment_draft = '';
+		$comment_preview = '';
+
 		if ($can_comment)
 		{
+			$this->language->add_lang('posting');
+
+			if (!function_exists('display_custom_bbcodes'))
+			{
+				include($this->root_path . 'includes/functions_display.' . $this->php_ext);
+			}
+			display_custom_bbcodes();
+
+			if ($this->request->is_set_post('preview') && check_form_key('vinny_blog_comment'))
+			{
+				$comment_draft = $this->request->variable('message', '', true);
+				if (trim($comment_draft) !== '')
+				{
+					$preview_text = $comment_draft;
+					$uid = $bitfield = $options = '';
+					generate_text_for_storage($preview_text, $uid, $bitfield, $options, true, true, true);
+					$comment_preview = generate_text_for_display($preview_text, $uid, $bitfield, $options);
+				}
+			}
+
 			add_form_key('vinny_blog_comment');
 		}
 
@@ -450,9 +485,17 @@ class main
 			'S_CAN_COMMENT'				=> $can_comment,
 			'S_COMMENT_MOD'				=> $is_comment_mod,
 			'S_COMMENT_NEEDS_APPROVAL'	=> $comment_needs_approval,
+			'S_BBCODE_ALLOWED'			=> $can_comment,
+			'S_BBCODE_QUOTE'			=> true,
+			'S_BBCODE_IMG'				=> false,
+			'S_BBCODE_URL'				=> true,
+			'S_BBCODE_FLASH'			=> false,
+			'S_COMMENT_PREVIEW'			=> ($comment_preview !== ''),
+			'COMMENT_PREVIEW'			=> $comment_preview,
+			'COMMENT_DRAFT'				=> $comment_draft,
 			'TOTAL_COMMENTS'			=> $this->language->lang('BLOG_TOTAL_COMMENTS', $total_comments),
 			'U_COMMENT_ACTION'			=> $this->helper->route('vinny_blog_comment_add', ['slug' => $post->get_slug()]),
-			'U_COMMENT_PREVIEW'			=> $this->helper->route('vinny_blog_comment_preview'),
+			'U_COMMENT_PREVIEW'			=> $post_url . '#comment-preview',
 			'U_BLOG_INDEX'				=> $this->helper->route('vinny_blog_index'),
 			'U_BLOG_FEED_RSS'			=> $this->helper->route('vinny_blog_feed_rss'),
 			'U_BLOG_FEED_ATOM'			=> $this->helper->route('vinny_blog_feed_atom'),
