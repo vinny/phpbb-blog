@@ -27,3 +27,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Monthly and yearly post archives (`/blog/archive/{year}` and `/blog/archive/{year}/{month}`) with cached archive counts.
 - Two-column Prosilver blog layout (`blog_index.html` and `blog_view.html`) with a reusable WordPress-style sidebar (`blog_sidebar.html`) featuring categories, recent posts, tags, clickable daily archive calendar (`/blog/archive/{year}/{month}/{day}`), monthly archive list, and RSS/Atom feed links.
 - ACP `Comments per page` setting (`vinny_blog_comments_per_page`) controlling comment pagination on post pages.
+- Comment flood protection enforcing phpBB’s `flood_interval` for non-moderators.
+- Blog keyword search (`/blog/search`) with a sidebar search widget and dedicated `u_blog_search` permission.
+- Scheduled publishing support via publish date/time in the ACP and previous/next post navigation on single post pages.
+- BBCode toolbars and post/comment preview in both the ACP post editor and the frontend comment form.
+- Comment reporting workflow (`/blog/comment/{id}/report`) with alerts in the frontend comment list and a **Reported** filter tab with dismiss action in the ACP.
+- Optional **Latest blog posts** block on the board index configurable in ACP settings (`vinny_blog_index_block`, `vinny_blog_index_count`).
+- PHPUnit unit test suite and GitHub Actions CI workflow (`.github/workflows/tests.yml`).
+
+### Removed
+- Featured image URL field and rendering (images can be inserted directly in post content via BBCode).

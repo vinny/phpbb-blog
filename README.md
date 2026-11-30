@@ -7,16 +7,17 @@ Blog adds a publishing section to your phpBB board where administrators create a
 
 ## Features
 
-- **Admin-managed posts:** Create, edit, pin, and delete posts in the Admin Control Panel with draft and published states.
+- **Admin-managed posts:** Create, edit, schedule, pin, preview, and delete posts in the Admin Control Panel with draft, scheduled, and published states.
 - **Categories:** Organize posts into ordered categories with automatic URL slugs and cached post counts.
 - **Tags and related posts:** Assign tags to posts from the ACP, browse posts by tag (`/blog/tag/{slug}`), and show related posts based on shared tags or categories.
+- **Blog search:** Search published posts from the sidebar widget (`/blog/search`), controlled by the `u_blog_search` permission.
 - **SEO and metadata:** Outputs canonical URLs, meta descriptions, Open Graph tags, and Schema.org `Article` JSON-LD, with optional custom meta title and meta description per post.
 - **Reading time and view counts:** Displays estimated reading time and tracks post views with cache-based deduplication while ignoring bots.
-- **Feeds and archives:** Provides cached RSS 2.0 (`/blog/feed`) and Atom 1.0 (`/blog/feed/atom`) feeds, plus monthly and yearly archives (`/blog/archive/{year}/{month}`).
-- **Moderated comments:** Registered users can comment on posts, with optional global approval, per-post comment toggles and locks, inline moderation for moderators, and an ACP moderation queue.
+- **Feeds and archives:** Provides cached RSS 2.0 (`/blog/feed`) and Atom 1.0 (`/blog/feed/atom`) feeds, plus a clickable daily archive calendar and monthly/yearly archives (`/blog/archive/{year}/{month}/{day}`).
+- **Moderated comments:** Registered users can comment using the BBCode toolbar with live preview, flood protection, comment reporting, optional global approval, per-post comment toggles and locks, inline moderation, and an ACP moderation queue.
 - **Moderation notifications:** Native phpBB notifications alert moderators and administrators when new comments wait for approval.
-- **phpBB text formatting:** Write post content using BBCode, smilies, and automatic links, with optional custom excerpts and featured image URLs.
-- **Prosilver frontend:** Browse the paginated blog index (`/blog`), filter by category (`/blog/category/{slug}`), and read individual posts (`/blog/{slug}`) using standard Prosilver markup.
+- **phpBB text formatting:** Write posts and comments using BBCode, smilies, and automatic links, with optional custom excerpts.
+- **Prosilver frontend:** Two-column layout with a reusable sidebar, pagination, previous/next post navigation, breadcrumbs, and an optional latest posts block on the board index.
 - **Navigation and Who is Online:** Adds a link to the board navigation bar and shows when users are viewing the blog.
 - **Dedicated permissions:** Manage access under a **Blog** tab in phpBB’s permission settings.
 
@@ -49,6 +50,7 @@ After enabling the extension, open **Extensions** > **Blog** in the Admin Contro
 All extension permissions appear under the **Blog** tab in the ACP permission screens:
 
 - `u_blog_view` — Can view blog
+- `u_blog_search` — Can search blog posts
 - `u_blog_comment` — Can comment on blog posts
 - `u_blog_comment_noapprove` — Can comment on blog posts without approval
 - `m_blog_comment` — Can moderate blog comments
