@@ -20,6 +20,7 @@ use phpbb\notification\manager as notification_manager;
 use phpbb\request\request_interface;
 use phpbb\user;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use vinny\blog\entity\comment as comment_entity;
 use vinny\blog\ext;
@@ -279,6 +280,34 @@ class comment
 		return $this->helper->message($message_key, [
 			'<a href="' . $redirect_url . '">',
 			'</a>',
+		]);
+	}
+
+	/**
+	* Render a live BBCode preview for a comment via AJAX.
+	*
+	* @return JsonResponse
+	*/
+	public function preview()
+	{
+		if (empty($this->config['vinny_blog_enabled']) || !$this->auth->acl_get('u_blog_view') || !$this->can_user_comment())
+		{
+			return new JsonResponse(['success' => false], 403);
+		}
+
+		$text = trim($this->request->variable('comment_text', '', true));
+		if ($text === '')
+		{
+			return new JsonResponse(['success' => true, 'html' => '']);
+		}
+
+		$uid = $bitfield = $options = '';
+		generate_text_for_storage($text, $uid, $bitfield, $options, true, true, true);
+		$html = generate_text_for_display($text, $uid, $bitfield, $options);
+
+		return new JsonResponse([
+			'success'	=> true,
+			'html'		=> $html,
 		]);
 	}
 

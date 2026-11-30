@@ -444,6 +444,7 @@ class main
 			'S_COMMENT_NEEDS_APPROVAL'	=> $comment_needs_approval,
 			'TOTAL_COMMENTS'			=> $this->language->lang('BLOG_TOTAL_COMMENTS', $total_comments),
 			'U_COMMENT_ACTION'			=> $this->helper->route('vinny_blog_comment_add', ['slug' => $post->get_slug()]),
+			'U_COMMENT_PREVIEW'			=> $this->helper->route('vinny_blog_comment_preview'),
 			'U_BLOG_INDEX'				=> $this->helper->route('vinny_blog_index'),
 			'U_BLOG_FEED_RSS'			=> $this->helper->route('vinny_blog_feed_rss'),
 			'U_BLOG_FEED_ATOM'			=> $this->helper->route('vinny_blog_feed_atom'),

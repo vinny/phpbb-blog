@@ -317,6 +317,8 @@ class acp
 
 		$errors = [];
 		$submit = $this->request->is_set_post('submit');
+		$preview = $this->request->is_set_post('preview');
+		$preview_content = '';
 
 		$edit_data = $is_edit
 			? $post->get_content_for_edit()
@@ -354,7 +356,7 @@ class acp
 		$form_allow_urls = $edit_data['allow_urls'];
 		$form_allow_smilies = $edit_data['allow_smilies'];
 
-		if ($submit)
+		if ($submit || $preview)
 		{
 			if (!check_form_key($form_key))
 			{
@@ -378,59 +380,69 @@ class acp
 			$form_allow_urls = !$this->request->is_set_post('disable_magic_url');
 			$form_allow_smilies = !$this->request->is_set_post('disable_smilies');
 
-			if ($form_title === '')
+			if ($preview && empty($errors))
 			{
-				$errors[] = $this->language->lang('ACP_BLOG_ERROR_POST_TITLE_EMPTY');
+				$preview_text = $form_content;
+				$uid = $bitfield = $options = '';
+				generate_text_for_storage($preview_text, $uid, $bitfield, $options, $form_allow_bbcode, $form_allow_urls, $form_allow_smilies);
+				$preview_content = generate_text_for_display($preview_text, $uid, $bitfield, $options);
 			}
-
-			if (trim($form_content) === '')
+			else if ($submit)
 			{
-				$errors[] = $this->language->lang('ACP_BLOG_ERROR_POST_CONTENT_EMPTY');
-			}
-
-			$published_timestamp = 0;
-			if ($form_published_at !== '')
-			{
-				$parsed_dt = \DateTime::createFromFormat('Y-m-d\TH:i', $form_published_at, $this->user->timezone);
-				if ($parsed_dt === false)
+				if ($form_title === '')
 				{
-					$errors[] = $this->language->lang('ACP_BLOG_ERROR_PUBLISH_DATE');
+					$errors[] = $this->language->lang('ACP_BLOG_ERROR_POST_TITLE_EMPTY');
 				}
-				else
-				{
-					$published_timestamp = $parsed_dt->getTimestamp();
-				}
-			}
 
-			if (empty($errors))
-			{
-				$post->set_title($form_title)
-					->set_slug($form_slug)
-					->set_category_id($form_category_id)
-					->set_content($form_content, $form_allow_bbcode, $form_allow_urls, $form_allow_smilies)
-					->set_excerpt($form_excerpt)
-					->set_meta_title($form_meta_title)
-					->set_meta_description($form_meta_description)
-					->set_status($form_status)
-					->set_published_time($published_timestamp)
-					->set_sticky((bool) $form_sticky)
-					->set_comments_enabled((bool) $form_comments_enabled)
-					->set_comments_locked((bool) $form_comments_locked);
-
-				if ($is_edit)
+				if (trim($form_content) === '')
 				{
-					$this->post_operator->save_post($post, $old_category_id);
-					$this->tag_operator->set_post_tags($post->get_id(), $form_tags);
-					$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_ACP_BLOG_POST_UPDATED', false, [$post->get_title()]);
-					trigger_error($this->language->lang('ACP_BLOG_POST_UPDATED') . adm_back_link($this->u_action));
+					$errors[] = $this->language->lang('ACP_BLOG_ERROR_POST_CONTENT_EMPTY');
 				}
-				else
+
+				$published_timestamp = 0;
+				if ($form_published_at !== '')
 				{
-					$post->set_author_id((int) $this->user->data['user_id']);
-					$this->post_operator->add_post($post);
-					$this->tag_operator->set_post_tags($post->get_id(), $form_tags);
-					$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_ACP_BLOG_POST_ADDED', false, [$post->get_title()]);
-					trigger_error($this->language->lang('ACP_BLOG_POST_ADDED') . adm_back_link($this->u_action));
+					$parsed_dt = \DateTime::createFromFormat('Y-m-d\TH:i', $form_published_at, $this->user->timezone);
+					if ($parsed_dt === false)
+					{
+						$errors[] = $this->language->lang('ACP_BLOG_ERROR_PUBLISH_DATE');
+					}
+					else
+					{
+						$published_timestamp = $parsed_dt->getTimestamp();
+					}
+				}
+
+				if (empty($errors))
+				{
+					$post->set_title($form_title)
+						->set_slug($form_slug)
+						->set_category_id($form_category_id)
+						->set_content($form_content, $form_allow_bbcode, $form_allow_urls, $form_allow_smilies)
+						->set_excerpt($form_excerpt)
+						->set_meta_title($form_meta_title)
+						->set_meta_description($form_meta_description)
+						->set_status($form_status)
+						->set_published_time($published_timestamp)
+						->set_sticky((bool) $form_sticky)
+						->set_comments_enabled((bool) $form_comments_enabled)
+						->set_comments_locked((bool) $form_comments_locked);
+
+					if ($is_edit)
+					{
+						$this->post_operator->save_post($post, $old_category_id);
+						$this->tag_operator->set_post_tags($post->get_id(), $form_tags);
+						$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_ACP_BLOG_POST_UPDATED', false, [$post->get_title()]);
+						trigger_error($this->language->lang('ACP_BLOG_POST_UPDATED') . adm_back_link($this->u_action));
+					}
+					else
+					{
+						$post->set_author_id((int) $this->user->data['user_id']);
+						$this->post_operator->add_post($post);
+						$this->tag_operator->set_post_tags($post->get_id(), $form_tags);
+						$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_ACP_BLOG_POST_ADDED', false, [$post->get_title()]);
+						trigger_error($this->language->lang('ACP_BLOG_POST_ADDED') . adm_back_link($this->u_action));
+					}
 				}
 			}
 		}
@@ -448,6 +460,8 @@ class acp
 		$this->template->assign_vars([
 			'S_EDIT_POST'			=> true,
 			'S_IS_EDIT'				=> $is_edit,
+			'S_PREVIEW'				=> ($preview && $preview_content !== ''),
+			'PREVIEW_CONTENT'		=> $preview_content,
 			'S_ERROR'				=> !empty($errors),
 			'ERROR_MSG'				=> implode('<br />', $errors),
 			'POST_TITLE'			=> $form_title,

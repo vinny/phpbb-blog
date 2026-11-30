@@ -39,6 +39,18 @@
 	margin-bottom: 10px;
 }
 
+.vinny-blog-bbcode-bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin-bottom: 6px;
+}
+
+.vinny-blog-comment-preview {
+	display: none;
+	margin-bottom: 12px;
+}
+
 .vinny-blog-post-tags {
 	margin-top: 10px;
 	display: flex;

@@ -12,6 +12,14 @@
 		</div>
 	{% endif %}
 
+	{% if S_PREVIEW %}
+		<fieldset>
+			<legend>{{ lang('PREVIEW') }}</legend>
+			<h3>{{ POST_TITLE }}</h3>
+			<div class="content">{{ PREVIEW_CONTENT|raw }}</div>
+		</fieldset>
+	{% endif %}
+
 	<form id="acp_blog_post_form" method="post" action="{{ U_ACTION }}">
 		<fieldset>
 			<legend>{{ lang('ACP_BLOG_POST_DETAILS') }}</legend>
@@ -40,7 +48,19 @@
 
 			<dl>
 				<dt><label for="post_content">{{ lang('ACP_BLOG_POST_CONTENT') }}{{ lang('COLON') }}</label><br /><span>{{ lang('ACP_BLOG_POST_CONTENT_EXPLAIN') }}</span></dt>
-				<dd><textarea id="post_content" name="post_content" rows="15" cols="80" required="required">{{ POST_CONTENT }}</textarea></dd>
+				<dd>
+					<div class="acp-blog-bbcode-bar" data-target="post_content">
+						<button type="button" class="button2 acp-blog-bbcode-btn" data-bbcode-open="[b]" data-bbcode-close="[/b]"><strong>B</strong></button>
+						<button type="button" class="button2 acp-blog-bbcode-btn" data-bbcode-open="[i]" data-bbcode-close="[/i]"><em>i</em></button>
+						<button type="button" class="button2 acp-blog-bbcode-btn" data-bbcode-open="[u]" data-bbcode-close="[/u]"><u>u</u></button>
+						<button type="button" class="button2 acp-blog-bbcode-btn" data-bbcode-open="[quote]" data-bbcode-close="[/quote]">Quote</button>
+						<button type="button" class="button2 acp-blog-bbcode-btn" data-bbcode-open="[code]" data-bbcode-close="[/code]">Code</button>
+						<button type="button" class="button2 acp-blog-bbcode-btn" data-bbcode-open="[list][*]" data-bbcode-close="[/list]">List</button>
+						<button type="button" class="button2 acp-blog-bbcode-btn" data-bbcode-open="[img]" data-bbcode-close="[/img]">Img</button>
+						<button type="button" class="button2 acp-blog-bbcode-btn" data-bbcode-open="[url]" data-bbcode-close="[/url]">URL</button>
+					</div>
+					<textarea id="post_content" name="post_content" rows="15" cols="80" required="required">{{ POST_CONTENT }}</textarea>
+				</dd>
 			</dl>
 
 			<dl>
@@ -121,11 +141,13 @@
 		</fieldset>
 
 		<fieldset class="submit-buttons">
+			<input class="button2" type="submit" id="preview" name="preview" value="{{ lang('PREVIEW') }}" />&nbsp;
 			<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />&nbsp;
 			<input class="button2" type="reset" id="reset" name="reset" value="{{ lang('RESET') }}" />
 			{{ S_FORM_TOKEN }}
 		</fieldset>
 	</form>
+	{% INCLUDEJS '@vinny_blog/acp_blog_bbcode.js' %}
 {% else %}
 	<h1>{{ lang('ACP_BLOG_POSTS') }}</h1>
 	<p>{{ lang('ACP_BLOG_POSTS_EXPLAIN') }}</p>

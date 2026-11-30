@@ -6,8 +6,23 @@
 			<p class="vinny-blog-comment-notice">{{ lang('BLOG_COMMENT_APPROVAL_NOTICE') }}</p>
 		{% endif %}
 
+		<div id="vinny-blog-comment-preview" class="post bg1 vinny-blog-comment-preview">
+			<div class="inner">
+				<h4>{{ lang('PREVIEW') }}</h4>
+				<div class="content vinny-blog-preview-content"></div>
+			</div>
+		</div>
+
 		<form id="vinny_blog_comment_form" method="post" action="{{ U_COMMENT_ACTION }}">
 			<fieldset class="fields1">
+				<div class="vinny-blog-bbcode-bar" data-target="comment_text">
+					<button type="button" class="button button-secondary vinny-blog-bbcode-btn" data-bbcode-open="[b]" data-bbcode-close="[/b]" title="{{ lang('BLOG_BBCODE_BOLD')|e('html_attr') }}"><strong>B</strong></button>
+					<button type="button" class="button button-secondary vinny-blog-bbcode-btn" data-bbcode-open="[i]" data-bbcode-close="[/i]" title="{{ lang('BLOG_BBCODE_ITALIC')|e('html_attr') }}"><em>i</em></button>
+					<button type="button" class="button button-secondary vinny-blog-bbcode-btn" data-bbcode-open="[u]" data-bbcode-close="[/u]" title="{{ lang('BLOG_BBCODE_UNDERLINE')|e('html_attr') }}"><u>u</u></button>
+					<button type="button" class="button button-secondary vinny-blog-bbcode-btn" data-bbcode-open="[quote]" data-bbcode-close="[/quote]" title="{{ lang('BLOG_BBCODE_QUOTE')|e('html_attr') }}">Quote</button>
+					<button type="button" class="button button-secondary vinny-blog-bbcode-btn" data-bbcode-open="[code]" data-bbcode-close="[/code]" title="{{ lang('BLOG_BBCODE_CODE')|e('html_attr') }}">Code</button>
+					<button type="button" class="button button-secondary vinny-blog-bbcode-btn" data-bbcode-open="[url]" data-bbcode-close="[/url]" title="{{ lang('BLOG_BBCODE_URL')|e('html_attr') }}">URL</button>
+				</div>
 				<div>
 					<label for="comment_text">{{ lang('BLOG_COMMENT_LABEL') }}{{ lang('COLON') }}</label>
 					<textarea name="comment_text" id="comment_text" rows="5" cols="76" class="inputbox" required="required"></textarea>
@@ -15,9 +30,11 @@
 			</fieldset>
 
 			<fieldset class="submit-buttons">
+				<button type="button" class="button2 vinny-blog-comment-preview-btn" data-target="comment_text" data-preview-url="{{ U_COMMENT_PREVIEW|e('html_attr') }}">{{ lang('PREVIEW') }}</button>&nbsp;
 				<input type="submit" name="submit" value="{{ lang('BLOG_SUBMIT_COMMENT') }}" class="button1" />
 				{{ S_FORM_TOKEN }}
 			</fieldset>
 		</form>
 	</div>
 </div>
+{% INCLUDEJS '@vinny_blog/blog_bbcode.js' %}
