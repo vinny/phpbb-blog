@@ -16,7 +16,11 @@ use phpbb\controller\helper;
 use phpbb\event\data;
 use phpbb\language\language;
 use phpbb\template\template;
+use phpbb\user;
+use phpbb\user_loader;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use vinny\blog\operator\category as category_operator;
+use vinny\blog\operator\post as post_operator;
 
 /**
 * Blog event listener
@@ -38,6 +42,18 @@ class main_listener implements EventSubscriberInterface
 	/** @var template */
 	protected $template;
 
+	/** @var user */
+	protected $user;
+
+	/** @var user_loader */
+	protected $user_loader;
+
+	/** @var post_operator */
+	protected $post_operator;
+
+	/** @var category_operator */
+	protected $category_operator;
+
 	/** @var string */
 	protected $php_ext;
 
@@ -49,6 +65,10 @@ class main_listener implements EventSubscriberInterface
 	* @param helper $helper
 	* @param language $language
 	* @param template $template
+	* @param user $user
+	* @param user_loader $user_loader
+	* @param post_operator $post_operator
+	* @param category_operator $category_operator
 	* @param string $php_ext
 	*/
 	public function __construct(
@@ -57,6 +77,10 @@ class main_listener implements EventSubscriberInterface
 		helper $helper,
 		language $language,
 		template $template,
+		user $user,
+		user_loader $user_loader,
+		post_operator $post_operator,
+		category_operator $category_operator,
 		$php_ext
 	)
 	{
@@ -65,6 +89,10 @@ class main_listener implements EventSubscriberInterface
 		$this->helper = $helper;
 		$this->language = $language;
 		$this->template = $template;
+		$this->user = $user;
+		$this->user_loader = $user_loader;
+		$this->post_operator = $post_operator;
+		$this->category_operator = $category_operator;
 		$this->php_ext = $php_ext;
 	}
 
@@ -78,6 +106,7 @@ class main_listener implements EventSubscriberInterface
 			'core.page_header'						=> 'add_page_header_link',
 			'core.permissions'						=> 'add_permissions',
 			'core.viewonline_overwrite_location'	=> 'add_viewonline_location',
+			'core.index_modify_page_title'			=> 'display_index_latest_posts',
 		];
 	}
 
@@ -150,5 +179,55 @@ class main_listener implements EventSubscriberInterface
 			$event['location'] = $this->language->lang('BLOG_VIEWONLINE');
 			$event['location_url'] = $this->helper->route('vinny_blog_index');
 		}
+	}
+
+	/**
+	* Display latest blog posts block on the board index when enabled in ACP.
+	*
+	* @return void
+	*/
+	public function display_index_latest_posts()
+	{
+		if (empty($this->config['vinny_blog_enabled'])
+			|| empty($this->config['vinny_blog_index_block'])
+			|| !$this->auth->acl_get('u_blog_view'))
+		{
+			return;
+		}
+
+		$limit = isset($this->config['vinny_blog_index_count']) ? max(1, min(10, (int) $this->config['vinny_blog_index_count'])) : 3;
+		$posts = $this->post_operator->get_posts(['published_only' => true], $limit, 0);
+
+		if (empty($posts))
+		{
+			return;
+		}
+
+		$categories = $this->category_operator->get_categories();
+		$author_ids = [];
+		foreach ($posts as $post)
+		{
+			$author_ids[] = $post->get_author_id();
+		}
+		$this->user_loader->load_users(array_unique($author_ids));
+
+		foreach ($posts as $post)
+		{
+			$cat = isset($categories[$post->get_category_id()]) ? $categories[$post->get_category_id()] : null;
+
+			$this->template->assign_block_vars('vinny_blog_index_posts', [
+				'TITLE'			=> $post->get_title(),
+				'EXCERPT'		=> $post->get_display_excerpt(140),
+				'AUTHOR_FULL'	=> $this->user_loader->get_username($post->get_author_id(), 'full'),
+				'DATE'			=> $this->user->format_date($post->get_published_time() ?: $post->get_created_time()),
+				'CATEGORY_NAME'	=> $cat ? $cat->get_name() : '',
+				'U_CATEGORY'	=> $cat ? $this->helper->route('vinny_blog_category', ['slug' => $cat->get_slug()]) : '',
+				'COMMENTS'		=> $post->get_comment_count(),
+				'VIEWS'			=> $post->get_views(),
+				'U_VIEW'		=> $this->helper->route('vinny_blog_post', ['slug' => $post->get_slug()]),
+			]);
+		}
+
+		$this->template->assign_var('S_VINNY_BLOG_INDEX_BLOCK', true);
 	}
 }

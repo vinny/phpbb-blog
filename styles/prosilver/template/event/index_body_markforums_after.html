@@ -1,0 +1,42 @@
+{% if S_VINNY_BLOG_INDEX_BLOCK and loops.vinny_blog_index_posts|length %}
+	<div class="forabg">
+		<div class="inner">
+			<ul class="topiclist">
+				<li class="header">
+					<dl class="row-item">
+						<dt>
+							<div class="list-inner">
+								<a href="{{ U_VINNY_BLOG }}">{{ lang('BLOG_INDEX_LATEST_POSTS') }}</a>
+							</div>
+						</dt>
+						<dd class="topics">{{ lang('BLOG_COMMENTS') }}</dd>
+						<dd class="posts">{{ lang('VIEWS') }}</dd>
+						<dd class="lastpost"><span>{{ lang('BLOG_INDEX_PUBLISHED') }}</span></dd>
+					</dl>
+				</li>
+			</ul>
+			<ul class="topiclist forums">
+				{% for post in loops.vinny_blog_index_posts %}
+					<li class="row">
+						<dl class="row-item forum_read">
+							<dt>
+								<div class="list-inner">
+									<a href="{{ post.U_VIEW }}" class="forumtitle">{{ post.TITLE }}</a>
+									<br />{{ post.EXCERPT }}
+								</div>
+							</dt>
+							<dd class="topics">{{ post.COMMENTS }}</dd>
+							<dd class="posts">{{ post.VIEWS }}</dd>
+							<dd class="lastpost">
+								<span>
+									{{ lang('BLOG_POSTED_BY', post.AUTHOR_FULL)|raw }}<br />
+									{{ post.DATE }}
+								</span>
+							</dd>
+						</dl>
+					</li>
+				{% endfor %}
+			</ul>
+		</div>
+	</div>
+{% endif %}

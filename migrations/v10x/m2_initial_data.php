@@ -41,6 +41,8 @@ class m2_initial_data extends \phpbb\db\migration\migration
 			['config.add', ['vinny_blog_comments_per_page', 20]],
 			['config.add', ['vinny_blog_comments_enabled', 1]],
 			['config.add', ['vinny_blog_comments_approval', 1]],
+			['config.add', ['vinny_blog_index_block', 0]],
+			['config.add', ['vinny_blog_index_count', 3]],
 
 			['module.add', [
 				'acp',

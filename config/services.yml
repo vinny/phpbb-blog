@@ -164,6 +164,10 @@ services:
             - '@controller.helper'
             - '@language'
             - '@template'
+            - '@user'
+            - '@user_loader'
+            - '@vinny.blog.operator.post'
+            - '@vinny.blog.operator.category'
             - '%core.php_ext%'
         tags:
             - { name: event.listener }
