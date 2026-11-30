@@ -118,6 +118,7 @@ services:
             - '@log'
             - '@notification_manager'
             - '@request'
+            - '@template'
             - '@user'
             - '@service_container'
             - '@vinny.blog.operator.post'

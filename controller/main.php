@@ -351,19 +351,27 @@ class main
 			$hash = $is_comment_mod ? generate_link_hash('vinny_blog_comment_' . $comment->get_id()) : '';
 
 			$this->template->assign_block_vars('blog_comments', [
-				'ID'			=> $comment->get_id(),
-				'AUTHOR_FULL'	=> $comment->get_author_id() > 0 && $comment->get_author_id() !== ANONYMOUS
+				'ID'				=> $comment->get_id(),
+				'AUTHOR_FULL'		=> $comment->get_author_id() > 0 && $comment->get_author_id() !== ANONYMOUS
 					? $this->user_loader->get_username($comment->get_author_id(), 'full')
 					: $comment->get_author_name(),
-				'AVATAR'		=> $comment->get_author_id() > 0 && $comment->get_author_id() !== ANONYMOUS
+				'AVATAR'			=> $comment->get_author_id() > 0 && $comment->get_author_id() !== ANONYMOUS
 					? $this->user_loader->get_avatar($comment->get_author_id())
 					: '',
-				'DATE'			=> $this->user->format_date($comment->get_created_time()),
-				'TEXT'			=> $comment->get_text_for_display(),
-				'U_REJECT'		=> $is_comment_mod
+				'DATE'				=> $this->user->format_date($comment->get_created_time()),
+				'TEXT'				=> $comment->get_text_for_display(),
+				'S_REPORTED'		=> $comment->is_reported(),
+				'REPORT_REASON'		=> $is_comment_mod ? $comment->get_report_reason() : '',
+				'U_REPORT'			=> ($this->user->data['is_registered'] && !$comment->is_reported())
+					? $this->helper->route('vinny_blog_comment_report', ['id' => $comment->get_id()])
+					: '',
+				'U_DISMISS_REPORT'	=> ($is_comment_mod && $comment->is_reported())
+					? $this->helper->route('vinny_blog_comment_moderate', ['id' => $comment->get_id(), 'action' => 'dismiss_report', 'hash' => $hash])
+					: '',
+				'U_REJECT'			=> $is_comment_mod
 					? $this->helper->route('vinny_blog_comment_moderate', ['id' => $comment->get_id(), 'action' => 'reject', 'hash' => $hash])
 					: '',
-				'U_DELETE'		=> $is_comment_mod
+				'U_DELETE'			=> $is_comment_mod
 					? $this->helper->route('vinny_blog_comment_moderate', ['id' => $comment->get_id(), 'action' => 'delete', 'hash' => $hash])
 					: '',
 			]);

@@ -5,6 +5,7 @@
 
 <fieldset class="quick">
 	<a class="{% if FILTER_STATUS == 'pending' %}button1{% else %}button2{% endif %}" href="{{ U_FILTER_PENDING }}">{{ lang('ACP_BLOG_STATUS_PENDING') }} ({{ PENDING_COUNT }})</a>
+	<a class="{% if FILTER_STATUS == 'reported' %}button1{% else %}button2{% endif %}" href="{{ U_FILTER_REPORTED }}">{{ lang('ACP_BLOG_STATUS_REPORTED') }} ({{ REPORTED_COUNT }})</a>
 	<a class="{% if FILTER_STATUS == 'approved' %}button1{% else %}button2{% endif %}" href="{{ U_FILTER_APPROVED }}">{{ lang('ACP_BLOG_STATUS_APPROVED') }} ({{ APPROVED_COUNT }})</a>
 	<a class="{% if FILTER_STATUS == 'rejected' %}button1{% else %}button2{% endif %}" href="{{ U_FILTER_REJECTED }}">{{ lang('ACP_BLOG_STATUS_REJECTED') }} ({{ REJECTED_COUNT }})</a>
 	<a class="{% if FILTER_STATUS == 'all' %}button1{% else %}button2{% endif %}" href="{{ U_FILTER_ALL }}">{{ lang('ACP_BLOG_STATUS_ALL') }} ({{ ALL_COUNT }})</a>
@@ -34,7 +35,16 @@
 					{{ comment.AUTHOR_FULL|raw }}<br />
 					<span>{{ comment.AUTHOR_IP }}</span>
 				</td>
-				<td>{{ comment.TEXT|raw }}</td>
+				<td>
+					{% if comment.S_REPORTED %}
+						<div class="errorbox">
+							<strong>{{ lang('ACP_BLOG_COMMENT_REPORTED_ALERT') }}</strong>
+							{% if comment.REPORTER_FULL %} ({{ comment.REPORTER_FULL|raw }}){% endif %}
+							{% if comment.REPORT_REASON %}<br />{{ comment.REPORT_REASON }}{% endif %}
+						</div>
+					{% endif %}
+					{{ comment.TEXT|raw }}
+				</td>
 				<td>{{ comment.POST_TITLE }}</td>
 				<td>
 					{% if comment.S_PENDING %}
@@ -44,9 +54,15 @@
 					{% else %}
 						{{ lang('ACP_BLOG_STATUS_REJECTED') }}
 					{% endif %}
+					{% if comment.S_REPORTED %}
+						<br /><strong>{{ lang('ACP_BLOG_STATUS_REPORTED') }}</strong>
+					{% endif %}
 				</td>
 				<td>{{ comment.DATE }}</td>
 				<td class="actions">
+					{% if comment.S_REPORTED %}
+						<a href="{{ comment.U_DISMISS_REPORT }}">{{ lang('ACP_BLOG_DISMISS_REPORT') }}</a> &bull;
+					{% endif %}
 					{% if not comment.S_APPROVED %}
 						<a href="{{ comment.U_APPROVE }}">{{ lang('ACP_BLOG_APPROVE') }}</a>
 					{% endif %}

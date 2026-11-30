@@ -18,6 +18,7 @@ use phpbb\language\language;
 use phpbb\log\log_interface;
 use phpbb\notification\manager as notification_manager;
 use phpbb\request\request_interface;
+use phpbb\template\template;
 use phpbb\user;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -53,6 +54,9 @@ class comment
 	/** @var request_interface */
 	protected $request;
 
+	/** @var template */
+	protected $template;
+
 	/** @var user */
 	protected $user;
 
@@ -75,6 +79,7 @@ class comment
 	* @param log_interface $log
 	* @param notification_manager $notification_manager
 	* @param request_interface $request
+	* @param template $template
 	* @param user $user
 	* @param ContainerInterface $container
 	* @param post_operator $post_operator
@@ -88,6 +93,7 @@ class comment
 		log_interface $log,
 		notification_manager $notification_manager,
 		request_interface $request,
+		template $template,
 		user $user,
 		ContainerInterface $container,
 		post_operator $post_operator,
@@ -101,6 +107,7 @@ class comment
 		$this->log = $log;
 		$this->notification_manager = $notification_manager;
 		$this->request = $request;
+		$this->template = $template;
 		$this->user = $user;
 		$this->container = $container;
 		$this->post_operator = $post_operator;
@@ -271,6 +278,12 @@ class comment
 				$message_key = 'BLOG_COMMENT_DELETED';
 				break;
 
+			case 'dismiss_report':
+				$this->comment_operator->dismiss_report($comment_id);
+				$this->log->add('mod', $this->user->data['user_id'], $this->user->ip, 'LOG_BLOG_COMMENT_REPORT_DISMISSED', false, [$post ? $post->get_title() : $comment->get_post_id()]);
+				$message_key = 'BLOG_COMMENT_REPORT_DISMISSED';
+				break;
+
 			default:
 				throw new http_exception(400, 'BLOG_INVALID_ACTION');
 		}
@@ -281,6 +294,82 @@ class comment
 			'<a href="' . $redirect_url . '">',
 			'</a>',
 		]);
+	}
+
+	/**
+	* Report a blog comment for moderator review.
+	*
+	* @param int $id
+	* @throws http_exception
+	* @return Response
+	*/
+	public function report($id)
+	{
+		if (empty($this->config['vinny_blog_enabled']))
+		{
+			throw new http_exception(404, 'BLOG_DISABLED');
+		}
+
+		if (!$this->user->data['is_registered'] || !$this->auth->acl_get('u_blog_view'))
+		{
+			throw new http_exception(403, 'BLOG_REPORT_NO_PERMISSION');
+		}
+
+		$comment_id = (int) $id;
+		$comment = $this->comment_operator->get_comment($comment_id);
+		if (!$comment || !$comment->is_approved())
+		{
+			throw new http_exception(404, 'BLOG_COMMENT_NOT_FOUND');
+		}
+
+		$post = $this->post_operator->get_post($comment->get_post_id());
+		if (!$post || !$post->is_published())
+		{
+			throw new http_exception(404, 'BLOG_POST_NOT_FOUND');
+		}
+
+		$post_url = $this->helper->route('vinny_blog_post', ['slug' => $post->get_slug()]) . '#comment-' . $comment_id;
+
+		if ($comment->is_reported())
+		{
+			meta_refresh(3, $post_url);
+
+			return $this->helper->message('BLOG_COMMENT_ALREADY_REPORTED', [
+				'<a href="' . $post_url . '">',
+				'</a>',
+			]);
+		}
+
+		$form_key = 'vinny_blog_report_comment';
+		add_form_key($form_key);
+
+		if ($this->request->is_set_post('submit'))
+		{
+			if (!check_form_key($form_key))
+			{
+				throw new http_exception(400, 'FORM_INVALID');
+			}
+
+			$reason = trim($this->request->variable('report_reason', '', true));
+			$this->comment_operator->report_comment($comment_id, (int) $this->user->data['user_id'], $reason);
+
+			meta_refresh(3, $post_url);
+
+			return $this->helper->message('BLOG_COMMENT_REPORTED', [
+				'<a href="' . $post_url . '">',
+				'</a>',
+			]);
+		}
+
+		$this->template->assign_vars([
+			'S_VINNY_BLOG_PAGE'	=> true,
+			'POST_TITLE'		=> $post->get_title(),
+			'COMMENT_TEXT'		=> $comment->get_text_for_display(),
+			'U_ACTION'			=> $this->helper->route('vinny_blog_comment_report', ['id' => $comment_id]),
+			'U_CANCEL'			=> $post_url,
+		]);
+
+		return $this->helper->render('@vinny_blog/blog_comment_report.html', $this->language->lang('BLOG_REPORT_COMMENT'));
 	}
 
 	/**

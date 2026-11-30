@@ -143,22 +143,46 @@
 	{% endif %}
 
 	{% for comment in loops.blog_comments %}
-		<div id="comment-{{ comment.ID }}" class="post {% if loop.index is odd %}bg1{% else %}bg2{% endif %} vinny-blog-comment">
+		<div id="comment-{{ comment.ID }}" class="post {% if loop.index is odd %}bg1{% else %}bg2{% endif %} vinny-blog-comment{% if comment.S_REPORTED and S_COMMENT_MOD %} vinny-blog-comment-reported{% endif %}">
 			<div class="inner">
 				<div class="postbody vinny-blog-postbody">
-					{% if S_COMMENT_MOD %}
+					{% if S_COMMENT_MOD or comment.U_REPORT %}
 						<ul class="post-buttons">
-							<li>
-								<a href="{{ comment.U_REJECT }}" class="button button-icon-only" title="{{ lang('BLOG_REJECT_COMMENT')|e('html_attr') }}">
-									<i class="icon fa-ban fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BLOG_REJECT_COMMENT') }}</span>
-								</a>
-							</li>
-							<li>
-								<a href="{{ comment.U_DELETE }}" class="button button-icon-only" title="{{ lang('DELETE')|e('html_attr') }}">
-									<i class="icon fa-times fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('DELETE') }}</span>
-								</a>
-							</li>
+							{% if comment.U_REPORT %}
+								<li>
+									<a href="{{ comment.U_REPORT }}" class="button button-icon-only" title="{{ lang('BLOG_REPORT_COMMENT')|e('html_attr') }}">
+										<i class="icon fa-exclamation fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BLOG_REPORT_COMMENT') }}</span>
+									</a>
+								</li>
+							{% endif %}
+							{% if S_COMMENT_MOD and comment.U_DISMISS_REPORT %}
+								<li>
+									<a href="{{ comment.U_DISMISS_REPORT }}" class="button button-icon-only" title="{{ lang('BLOG_DISMISS_REPORT')|e('html_attr') }}">
+										<i class="icon fa-check-circle fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BLOG_DISMISS_REPORT') }}</span>
+									</a>
+								</li>
+							{% endif %}
+							{% if S_COMMENT_MOD %}
+								<li>
+									<a href="{{ comment.U_REJECT }}" class="button button-icon-only" title="{{ lang('BLOG_REJECT_COMMENT')|e('html_attr') }}">
+										<i class="icon fa-ban fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BLOG_REJECT_COMMENT') }}</span>
+									</a>
+								</li>
+								<li>
+									<a href="{{ comment.U_DELETE }}" class="button button-icon-only" title="{{ lang('DELETE')|e('html_attr') }}">
+										<i class="icon fa-times fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('DELETE') }}</span>
+									</a>
+								</li>
+							{% endif %}
 						</ul>
+					{% endif %}
+
+					{% if comment.S_REPORTED and S_COMMENT_MOD %}
+						<p class="post-notice reported">
+							<i class="icon fa-exclamation fa-fw icon-red" aria-hidden="true"></i>
+							<strong>{{ lang('BLOG_COMMENT_REPORTED_NOTICE') }}</strong>
+							{% if comment.REPORT_REASON %} &mdash; {{ comment.REPORT_REASON }}{% endif %}
+						</p>
 					{% endif %}
 
 					<p class="author">

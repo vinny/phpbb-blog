@@ -297,6 +297,54 @@ class comment
 	}
 
 	/**
+	* Mark a comment as reported by a user.
+	*
+	* @param int $comment_id
+	* @param int $reporter_id
+	* @param string $reason
+	* @return comment_entity|null
+	*/
+	public function report_comment($comment_id, $reporter_id, $reason = '')
+	{
+		$comment = $this->get_comment($comment_id);
+		if (!$comment)
+		{
+			return null;
+		}
+
+		$comment->set_reported(true)
+			->set_report_reason($reason)
+			->set_reported_by((int) $reporter_id)
+			->set_reported_time(time())
+			->save();
+
+		return $comment;
+	}
+
+	/**
+	* Clear the reported flag on a comment.
+	*
+	* @param int $comment_id
+	* @return comment_entity|null
+	*/
+	public function dismiss_report($comment_id)
+	{
+		$comment = $this->get_comment($comment_id);
+		if (!$comment)
+		{
+			return null;
+		}
+
+		$comment->set_reported(false)
+			->set_report_reason('')
+			->set_reported_by(0)
+			->set_reported_time(0)
+			->save();
+
+		return $comment;
+	}
+
+	/**
 	* Build SQL WHERE clause from filters.
 	*
 	* @param array $filters
@@ -314,6 +362,11 @@ class comment
 		if (isset($filters['status']) && $filters['status'] !== '' && $filters['status'] !== null)
 		{
 			$where[] = 'comment_status = ' . (int) $filters['status'];
+		}
+
+		if (!empty($filters['reported_only']))
+		{
+			$where[] = 'comment_reported = 1';
 		}
 
 		return !empty($where) ? ' WHERE ' . implode(' AND ', $where) : '';

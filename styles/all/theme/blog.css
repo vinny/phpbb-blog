@@ -31,7 +31,8 @@
 	margin-top: 16px;
 }
 
-.vinny-blog-comment-pending {
+.vinny-blog-comment-pending,
+.vinny-blog-comment-reported {
 	border-left: 3px solid #d31141;
 }
 

@@ -51,6 +51,10 @@ class m4_comments_schema extends \phpbb\db\migration\migration
 						'comment_updated'	=> ['TIMESTAMP', 0],
 						'approved_by'		=> ['UINT', 0],
 						'approved_time'		=> ['TIMESTAMP', 0],
+						'comment_reported'	=> ['BOOL', 0],
+						'report_reason'		=> ['VCHAR:255', ''],
+						'reported_by'		=> ['UINT', 0],
+						'reported_time'		=> ['TIMESTAMP', 0],
 					],
 					'PRIMARY_KEY' => 'comment_id',
 					'KEYS' => [
@@ -58,6 +62,7 @@ class m4_comments_schema extends \phpbb\db\migration\migration
 						'author_id'			=> ['INDEX', 'author_id'],
 						'comment_status'	=> ['INDEX', 'comment_status'],
 						'comment_created'	=> ['INDEX', 'comment_created'],
+						'comment_reported'	=> ['INDEX', 'comment_reported'],
 					],
 				],
 			],

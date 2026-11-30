@@ -132,6 +132,10 @@ class comment
 			'comment_updated'	=> $this->get_updated_time(),
 			'approved_by'		=> $this->get_approved_by(),
 			'approved_time'		=> $this->get_approved_time(),
+			'comment_reported'	=> (int) $this->is_reported(),
+			'report_reason'		=> $this->get_report_reason(),
+			'reported_by'		=> $this->get_reported_by(),
+			'reported_time'		=> $this->get_reported_time(),
 		];
 	}
 
@@ -337,6 +341,54 @@ class comment
 	public function set_approved_time($timestamp)
 	{
 		$this->data['approved_time'] = max(0, (int) $timestamp);
+
+		return $this;
+	}
+
+	public function is_reported()
+	{
+		return !empty($this->data['comment_reported']);
+	}
+
+	public function set_reported($reported)
+	{
+		$this->data['comment_reported'] = (bool) $reported;
+
+		return $this;
+	}
+
+	public function get_report_reason()
+	{
+		return isset($this->data['report_reason']) ? (string) $this->data['report_reason'] : '';
+	}
+
+	public function set_report_reason($reason)
+	{
+		$this->data['report_reason'] = substr(trim((string) $reason), 0, 255);
+
+		return $this;
+	}
+
+	public function get_reported_by()
+	{
+		return isset($this->data['reported_by']) ? (int) $this->data['reported_by'] : 0;
+	}
+
+	public function set_reported_by($user_id)
+	{
+		$this->data['reported_by'] = max(0, (int) $user_id);
+
+		return $this;
+	}
+
+	public function get_reported_time()
+	{
+		return isset($this->data['reported_time']) ? (int) $this->data['reported_time'] : 0;
+	}
+
+	public function set_reported_time($timestamp)
+	{
+		$this->data['reported_time'] = max(0, (int) $timestamp);
 
 		return $this;
 	}

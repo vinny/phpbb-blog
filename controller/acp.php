@@ -707,7 +707,7 @@ class acp
 		$comment_id = $this->request->variable('comment_id', 0);
 		$filter_status = $this->request->variable('status', 'pending');
 
-		if (!in_array($filter_status, ['pending', 'approved', 'rejected', 'all'], true))
+		if (!in_array($filter_status, ['pending', 'approved', 'rejected', 'reported', 'all'], true))
 		{
 			$filter_status = 'pending';
 		}
@@ -716,6 +716,24 @@ class acp
 
 		switch ($action)
 		{
+			case 'dismiss_report':
+				if (!check_link_hash($this->request->variable('hash', ''), 'acp_blog_comment_' . $comment_id))
+				{
+					trigger_error($this->language->lang('FORM_INVALID') . adm_back_link($back_url), E_USER_WARNING);
+				}
+
+				$comment = $this->comment_operator->dismiss_report($comment_id);
+				if (!$comment)
+				{
+					trigger_error($this->language->lang('ACP_BLOG_ERROR_COMMENT_NOT_FOUND') . adm_back_link($back_url), E_USER_WARNING);
+				}
+
+				$post = $this->post_operator->get_post($comment->get_post_id());
+				$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_ACP_BLOG_COMMENT_REPORT_DISMISSED', false, [$post ? $post->get_title() : $comment->get_post_id()]);
+
+				trigger_error($this->language->lang('ACP_BLOG_COMMENT_REPORT_DISMISSED') . adm_back_link($back_url));
+				return;
+
 			case 'approve':
 				if (!check_link_hash($this->request->variable('hash', ''), 'acp_blog_comment_' . $comment_id))
 				{
@@ -790,7 +808,11 @@ class acp
 		];
 
 		$filters = [];
-		if (isset($status_map[$filter_status]))
+		if ($filter_status === 'reported')
+		{
+			$filters['reported_only'] = true;
+		}
+		else if (isset($status_map[$filter_status]))
 		{
 			$filters['status'] = $status_map[$filter_status];
 		}
@@ -808,6 +830,10 @@ class acp
 			if ($comment->get_author_id() > 0)
 			{
 				$user_ids[] = $comment->get_author_id();
+			}
+			if ($comment->get_reported_by() > 0)
+			{
+				$user_ids[] = $comment->get_reported_by();
 			}
 			$pid = $comment->get_post_id();
 			if (!isset($post_titles[$pid]))
@@ -828,20 +854,27 @@ class acp
 			$author_full = ($comment->get_author_id() > 0 && $comment->get_author_id() !== ANONYMOUS)
 				? $this->user_loader->get_username($comment->get_author_id(), 'full')
 				: $comment->get_author_name();
+			$reporter_full = ($comment->get_reported_by() > 0 && $comment->get_reported_by() !== ANONYMOUS)
+				? $this->user_loader->get_username($comment->get_reported_by(), 'full')
+				: '';
 
 			$this->template->assign_block_vars('comments', [
-				'ID'			=> $comment->get_id(),
-				'AUTHOR_FULL'	=> $author_full,
-				'AUTHOR_IP'		=> $comment->get_author_ip(),
-				'TEXT'			=> $comment->get_text_for_display(),
-				'POST_TITLE'	=> $post_titles[$comment->get_post_id()],
-				'DATE'			=> $this->user->format_date($comment->get_created_time()),
-				'S_PENDING'		=> $comment->is_pending(),
-				'S_APPROVED'	=> $comment->is_approved(),
-				'S_REJECTED'	=> $comment->is_rejected(),
-				'U_APPROVE'		=> $back_url . '&amp;action=approve&amp;comment_id=' . $comment->get_id() . '&amp;hash=' . $hash,
-				'U_REJECT'		=> $back_url . '&amp;action=reject&amp;comment_id=' . $comment->get_id() . '&amp;hash=' . $hash,
-				'U_DELETE'		=> $back_url . '&amp;action=delete&amp;comment_id=' . $comment->get_id(),
+				'ID'				=> $comment->get_id(),
+				'AUTHOR_FULL'		=> $author_full,
+				'AUTHOR_IP'			=> $comment->get_author_ip(),
+				'TEXT'				=> $comment->get_text_for_display(),
+				'POST_TITLE'		=> $post_titles[$comment->get_post_id()],
+				'DATE'				=> $this->user->format_date($comment->get_created_time()),
+				'S_PENDING'			=> $comment->is_pending(),
+				'S_APPROVED'		=> $comment->is_approved(),
+				'S_REJECTED'		=> $comment->is_rejected(),
+				'S_REPORTED'		=> $comment->is_reported(),
+				'REPORT_REASON'		=> $comment->get_report_reason(),
+				'REPORTER_FULL'		=> $reporter_full,
+				'U_APPROVE'			=> $back_url . '&amp;action=approve&amp;comment_id=' . $comment->get_id() . '&amp;hash=' . $hash,
+				'U_REJECT'			=> $back_url . '&amp;action=reject&amp;comment_id=' . $comment->get_id() . '&amp;hash=' . $hash,
+				'U_DISMISS_REPORT'	=> $back_url . '&amp;action=dismiss_report&amp;comment_id=' . $comment->get_id() . '&amp;hash=' . $hash,
+				'U_DELETE'			=> $back_url . '&amp;action=delete&amp;comment_id=' . $comment->get_id(),
 			]);
 		}
 
@@ -850,16 +883,19 @@ class acp
 		$pending_count = $this->comment_operator->count_comments(['status' => ext::COMMENT_STATUS_PENDING]);
 		$approved_count = $this->comment_operator->count_comments(['status' => ext::COMMENT_STATUS_APPROVED]);
 		$rejected_count = $this->comment_operator->count_comments(['status' => ext::COMMENT_STATUS_REJECTED]);
+		$reported_count = $this->comment_operator->count_comments(['reported_only' => true]);
 
 		$this->template->assign_vars([
 			'FILTER_STATUS'		=> $filter_status,
 			'PENDING_COUNT'		=> $pending_count,
 			'APPROVED_COUNT'	=> $approved_count,
 			'REJECTED_COUNT'	=> $rejected_count,
+			'REPORTED_COUNT'	=> $reported_count,
 			'ALL_COUNT'			=> $pending_count + $approved_count + $rejected_count,
 			'U_FILTER_PENDING'	=> $this->u_action . '&amp;status=pending',
 			'U_FILTER_APPROVED'	=> $this->u_action . '&amp;status=approved',
 			'U_FILTER_REJECTED'	=> $this->u_action . '&amp;status=rejected',
+			'U_FILTER_REPORTED'	=> $this->u_action . '&amp;status=reported',
 			'U_FILTER_ALL'		=> $this->u_action . '&amp;status=all',
 		]);
 	}

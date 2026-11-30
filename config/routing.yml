@@ -52,12 +52,18 @@ vinny_blog_comment_preview:
     defaults: { _controller: vinny.blog.controller.comment:preview }
     methods: [POST]
 
+vinny_blog_comment_report:
+    path: /blog/comment/{id}/report
+    defaults: { _controller: vinny.blog.controller.comment:report }
+    requirements:
+        id: '\d+'
+
 vinny_blog_comment_moderate:
     path: /blog/comment/{id}/{action}
     defaults: { _controller: vinny.blog.controller.comment:moderate }
     requirements:
         id: '\d+'
-        action: 'approve|reject|delete'
+        action: 'approve|reject|delete|dismiss_report'
 
 vinny_blog_comment_add:
     path: /blog/{slug}/comment

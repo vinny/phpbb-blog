@@ -1,0 +1,32 @@
+{% INCLUDE 'overall_header.html' %}
+
+<h2 class="titlespace">{{ lang('BLOG_REPORT_COMMENT') }}</h2>
+
+<div class="panel">
+	<div class="inner">
+		<p>{{ lang('BLOG_REPORT_COMMENT_EXPLAIN', POST_TITLE) }}</p>
+
+		<div class="post bg1">
+			<div class="inner">
+				<div class="content">{{ COMMENT_TEXT|raw }}</div>
+			</div>
+		</div>
+
+		<form id="vinny_blog_report_form" method="post" action="{{ U_ACTION }}">
+			<fieldset class="fields1">
+				<dl>
+					<dt><label for="report_reason">{{ lang('BLOG_REPORT_REASON') }}{{ lang('COLON') }}</label></dt>
+					<dd><input type="text" id="report_reason" name="report_reason" value="" size="60" maxlength="255" class="inputbox" placeholder="{{ lang('BLOG_REPORT_REASON_PLACEHOLDER')|e('html_attr') }}" /></dd>
+				</dl>
+			</fieldset>
+
+			<fieldset class="submit-buttons">
+				<input type="submit" name="submit" value="{{ lang('SUBMIT') }}" class="button1" />&nbsp;
+				<a href="{{ U_CANCEL }}" class="button2">{{ lang('CANCEL') }}</a>
+				{{ S_FORM_TOKEN }}
+			</fieldset>
+		</form>
+	</div>
+</div>
+
+{% INCLUDE 'overall_footer.html' %}
