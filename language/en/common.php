@@ -74,7 +74,6 @@ $lang = array_merge($lang, [
 	'BLOG_NO_PERMISSION'				=> 'You do not have permission to view the blog.',
 	'BLOG_NO_POSTS'						=> 'There are no posts to display.',
 	'BLOG_PENDING_COMMENTS'				=> 'Pending comments (visible to moderators only)',
-	'BLOG_POST_NAVIGATION'				=> 'Post navigation',
 	'BLOG_POST_NOT_FOUND'				=> 'The requested post could not be found.',
 	'BLOG_POSTED_BY'					=> 'By %s',
 	'BLOG_PREV_POST'					=> 'Previous post',

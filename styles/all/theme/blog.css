@@ -72,24 +72,6 @@
 	font-size: 0.9em;
 }
 
-.vinny-blog-post-nav-inner {
-	display: flex;
-	justify-content: space-between;
-	gap: 12px;
-	font-size: 1.2em;
-}
-
-.vinny-blog-post-nav-next {
-	text-align: right;
-}
-
-.vinny-blog-post-nav-label {
-	display: block;
-	font-size: 0.85em;
-	opacity: 0.75;
-	margin-bottom: 2px;
-}
-
 /* Sidebar widgets */
 .vinny-blog-sidebar .vinny-blog-widget {
 	margin-bottom: 10px;

@@ -64,22 +64,18 @@
 </article>
 
 {% if U_PREV_POST or U_NEXT_POST %}
-	<nav class="panel vinny-blog-post-nav" aria-label="{{ lang('BLOG_POST_NAVIGATION')|e('html_attr') }}">
-		<div class="inner vinny-blog-post-nav-inner">
-			<div class="vinny-blog-post-nav-prev">
-				{% if U_PREV_POST %}
-					<span class="vinny-blog-post-nav-label">{{ lang('BLOG_PREV_POST') }}</span>
-					<a href="{{ U_PREV_POST }}">&laquo; {{ PREV_POST_TITLE }}</a>
-				{% endif %}
-			</div>
-			<div class="vinny-blog-post-nav-next">
-				{% if U_NEXT_POST %}
-					<span class="vinny-blog-post-nav-label">{{ lang('BLOG_NEXT_POST') }}</span>
-					<a href="{{ U_NEXT_POST }}">{{ NEXT_POST_TITLE }} &raquo;</a>
-				{% endif %}
-			</div>
-		</div>
-	</nav>
+	<fieldset class="display-options">
+		{% if U_PREV_POST %}
+			<a href="{{ U_PREV_POST }}" class="left-box arrow-{{ S_CONTENT_FLOW_BEGIN }}" title="{{ PREV_POST_TITLE|e('html_attr') }}">
+				<i class="icon fa-angle-{{ S_CONTENT_FLOW_BEGIN }} fa-fw icon-black" aria-hidden="true"></i><span>{{ lang('BLOG_PREV_POST') }}</span>
+			</a>
+		{% endif %}
+		{% if U_NEXT_POST %}
+			<a href="{{ U_NEXT_POST }}" class="right-box arrow-{{ S_CONTENT_FLOW_END }}" title="{{ NEXT_POST_TITLE|e('html_attr') }}">
+				<i class="icon fa-angle-{{ S_CONTENT_FLOW_END }} fa-fw icon-black" aria-hidden="true"></i><span>{{ lang('BLOG_NEXT_POST') }}</span>
+			</a>
+		{% endif %}
+	</fieldset>
 {% endif %}
 
 {% if loops.related_posts|length %}
