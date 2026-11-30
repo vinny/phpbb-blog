@@ -18,9 +18,6 @@
 		{% if OG_SITE_NAME %}
 			<meta property="og:site_name" content="{{ OG_SITE_NAME|e('html_attr') }}" />
 		{% endif %}
-		{% if OG_IMAGE %}
-			<meta property="og:image" content="{{ OG_IMAGE|e('html_attr') }}" />
-		{% endif %}
 	{% endif %}
 	{% if U_BLOG_FEED_RSS %}
 		<link rel="alternate" type="application/rss+xml" title="{{ BLOG_TITLE|e('html_attr') }} RSS" href="{{ U_BLOG_FEED_RSS|e('html_attr') }}" />

@@ -63,7 +63,6 @@ class m1_initial_schema extends \phpbb\db\migration\migration
 						'bbcode_uid'		=> ['VCHAR:8', ''],
 						'bbcode_bitfield'	=> ['VCHAR:255', ''],
 						'bbcode_options'	=> ['UINT:11', 7],
-						'featured_image'	=> ['VCHAR:255', ''],
 						'post_status'		=> ['TINT:1', 0],
 						'post_sticky'		=> ['BOOL', 0],
 						'comments_enabled'	=> ['BOOL', 1],

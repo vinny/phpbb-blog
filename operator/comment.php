@@ -273,6 +273,30 @@ class comment
 	}
 
 	/**
+	* Get the timestamp of the most recent comment by a user or IP for flood checks.
+	*
+	* @param int $user_id
+	* @param string $ip
+	* @return int
+	*/
+	public function get_last_comment_time($user_id, $ip)
+	{
+		$user_id = (int) $user_id;
+		$where = ($user_id > 0 && $user_id !== ANONYMOUS)
+			? 'author_id = ' . $user_id
+			: "author_ip = '" . $this->db->sql_escape((string) $ip) . "'";
+
+		$sql = 'SELECT MAX(comment_created) AS last_time
+			FROM ' . $this->comments_table . '
+			WHERE ' . $where;
+		$result = $this->db->sql_query($sql);
+		$last_time = (int) $this->db->sql_fetchfield('last_time');
+		$this->db->sql_freeresult($result);
+
+		return $last_time;
+	}
+
+	/**
 	* Build SQL WHERE clause from filters.
 	*
 	* @param array $filters

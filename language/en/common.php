@@ -44,6 +44,7 @@ $lang = array_merge($lang, [
 	'BLOG_COMMENT_APPROVED'				=> 'The comment has been approved.<br /><br />%1$sReturn to the post%2$s',
 	'BLOG_COMMENT_DELETED'				=> 'The comment has been deleted.<br /><br />%1$sReturn to the post%2$s',
 	'BLOG_COMMENT_EMPTY'				=> 'Please enter a comment before submitting.',
+	'BLOG_COMMENT_FLOOD'				=> 'You cannot post another comment so soon after your last one.',
 	'BLOG_COMMENT_LABEL'				=> 'Comment',
 	'BLOG_COMMENT_MOD_NO_PERMISSION'	=> 'You do not have permission to moderate blog comments.',
 	'BLOG_COMMENT_NO_PERMISSION'		=> 'You do not have permission to comment on blog posts.',

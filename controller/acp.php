@@ -326,7 +326,6 @@ class acp
 		$form_category_id = $post->get_category_id();
 		$form_content = $edit_data['text'];
 		$form_excerpt = $post->get_excerpt();
-		$form_featured_image = $post->get_featured_image();
 		$form_meta_title = $post->get_meta_title();
 		$form_meta_description = $post->get_meta_description();
 		$form_tags = '';
@@ -359,7 +358,6 @@ class acp
 			$form_category_id = $this->request->variable('category_id', 0);
 			$form_content = $this->request->variable('post_content', '', true);
 			$form_excerpt = trim($this->request->variable('post_excerpt', '', true));
-			$form_featured_image = trim($this->request->variable('featured_image', '', true));
 			$form_tags = trim($this->request->variable('post_tags', '', true));
 			$form_meta_title = trim($this->request->variable('meta_title', '', true));
 			$form_meta_description = trim($this->request->variable('meta_description', '', true));
@@ -388,7 +386,6 @@ class acp
 					->set_category_id($form_category_id)
 					->set_content($form_content, $form_allow_bbcode, $form_allow_urls, $form_allow_smilies)
 					->set_excerpt($form_excerpt)
-					->set_featured_image($form_featured_image)
 					->set_meta_title($form_meta_title)
 					->set_meta_description($form_meta_description)
 					->set_status($form_status)
@@ -433,7 +430,6 @@ class acp
 			'POST_SLUG'				=> $form_slug,
 			'POST_CONTENT'			=> $form_content,
 			'POST_EXCERPT'			=> $form_excerpt,
-			'FEATURED_IMAGE'		=> $form_featured_image,
 			'POST_TAGS'				=> $form_tags,
 			'META_TITLE'			=> $form_meta_title,
 			'META_DESCRIPTION'		=> $form_meta_description,

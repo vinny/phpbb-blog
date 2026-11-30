@@ -16,16 +16,6 @@
 	float: none;
 }
 
-.vinny-blog-featured-image {
-	margin: 10px 0;
-}
-
-.vinny-blog-featured-image img {
-	max-width: 100%;
-	height: auto;
-	border-radius: 4px;
-}
-
 .vinny-blog-badge {
 	vertical-align: middle;
 	margin-left: 6px;

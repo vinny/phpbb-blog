@@ -50,7 +50,6 @@ class seo
 		$description = $post->get_meta_description() !== ''
 			? $post->get_meta_description()
 			: $post->get_display_excerpt(160);
-		$image = $post->get_featured_image();
 
 		$published_ts = $post->get_published_time() ?: $post->get_created_time();
 		$updated_ts = $post->get_updated_time() ?: $published_ts;
@@ -76,11 +75,6 @@ class seo
 			'dateModified'		=> gmdate('c', $updated_ts),
 		];
 
-		if ($image !== '')
-		{
-			$schema['image'] = $image;
-		}
-
 		if ($category_name !== '')
 		{
 			$schema['articleSection'] = $category_name;
@@ -93,7 +87,6 @@ class seo
 			'OG_TYPE'			=> 'article',
 			'OG_TITLE'			=> $title,
 			'OG_DESCRIPTION'	=> $description,
-			'OG_IMAGE'			=> $image,
 			'OG_URL'			=> $canonical_url,
 			'OG_SITE_NAME'		=> $site_name,
 			'SCHEMA_JSON_LD'	=> json_encode(
@@ -121,7 +114,6 @@ class seo
 			'OG_TYPE'			=> 'website',
 			'OG_TITLE'			=> $title,
 			'OG_DESCRIPTION'	=> $description,
-			'OG_IMAGE'			=> '',
 			'OG_URL'			=> $canonical_url,
 			'OG_SITE_NAME'		=> $site_name,
 			'SCHEMA_JSON_LD'	=> '',

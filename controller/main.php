@@ -392,7 +392,6 @@ class main
 			'POST_ID'					=> $post->get_id(),
 			'POST_TITLE'				=> $post->get_title(),
 			'POST_CONTENT'				=> $rendered_content,
-			'POST_FEATURED_IMAGE'		=> $post->get_featured_image(),
 			'POST_AUTHOR_FULL'			=> $this->user_loader->get_username($post->get_author_id(), 'full'),
 			'POST_DATE'					=> $this->user->format_date($post->get_published_time() ?: $post->get_created_time()),
 			'POST_UPDATED'				=> $post->get_updated_time() > $post->get_published_time()
@@ -491,7 +490,6 @@ class main
 				'ID'				=> $post->get_id(),
 				'TITLE'				=> $post->get_title(),
 				'EXCERPT'			=> $post->get_display_excerpt(),
-				'FEATURED_IMAGE'	=> $post->get_featured_image(),
 				'AUTHOR_FULL'		=> $this->user_loader->get_username($post->get_author_id(), 'full'),
 				'DATE'				=> $this->user->format_date($post->get_published_time() ?: $post->get_created_time()),
 				'CATEGORY_NAME'		=> $cat ? $cat->get_name() : '',

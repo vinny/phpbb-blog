@@ -159,7 +159,6 @@ class post
 			'bbcode_uid'		=> $this->get_bbcode_uid(),
 			'bbcode_bitfield'	=> $this->get_bbcode_bitfield(),
 			'bbcode_options'	=> $this->get_bbcode_options(),
-			'featured_image'	=> $this->get_featured_image(),
 			'post_status'		=> $this->get_status(),
 			'post_sticky'		=> (int) $this->is_sticky(),
 			'comments_enabled'	=> (int) $this->are_comments_enabled(),
@@ -336,18 +335,6 @@ class post
 	public function get_bbcode_options()
 	{
 		return isset($this->data['bbcode_options']) ? (int) $this->data['bbcode_options'] : 7;
-	}
-
-	public function get_featured_image()
-	{
-		return isset($this->data['featured_image']) ? (string) $this->data['featured_image'] : '';
-	}
-
-	public function set_featured_image($url)
-	{
-		$this->data['featured_image'] = trim((string) $url);
-
-		return $this;
 	}
 
 	public function get_status()

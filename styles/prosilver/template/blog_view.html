@@ -41,12 +41,6 @@
 				{% endif %}
 			</p>
 
-			{% if POST_FEATURED_IMAGE %}
-				<div class="vinny-blog-featured-image">
-					<img src="{{ POST_FEATURED_IMAGE|e('html_attr') }}" alt="{{ POST_TITLE|e('html_attr') }}" />
-				</div>
-			{% endif %}
-
 			<div class="content">
 				{{ POST_CONTENT|raw }}
 			</div>

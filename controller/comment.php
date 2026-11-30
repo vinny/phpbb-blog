@@ -157,6 +157,17 @@ class comment
 			throw new http_exception(400, 'BLOG_COMMENT_EMPTY');
 		}
 
+		// Enforce phpBB flood interval for non-moderators
+		$flood_interval = (int) $this->config['flood_interval'];
+		if ($flood_interval > 0 && !$this->auth->acl_get('m_blog_comment') && !$this->auth->acl_get('a_blog'))
+		{
+			$last_time = $this->comment_operator->get_last_comment_time((int) $this->user->data['user_id'], (string) $this->user->ip);
+			if ($last_time > 0 && (time() - $last_time) < $flood_interval)
+			{
+				throw new http_exception(429, 'BLOG_COMMENT_FLOOD');
+			}
+		}
+
 		$needs_approval = !empty($this->config['vinny_blog_comments_approval'])
 			&& !$this->auth->acl_get('u_blog_comment_noapprove')
 			&& !$this->auth->acl_get('m_blog_comment')

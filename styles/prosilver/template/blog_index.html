@@ -49,14 +49,6 @@
 							{{ post.COMMENT_COUNT }}
 						</p>
 
-						{% if post.FEATURED_IMAGE %}
-							<div class="vinny-blog-featured-image">
-								<a href="{{ post.U_VIEW }}">
-									<img src="{{ post.FEATURED_IMAGE|e('html_attr') }}" alt="{{ post.TITLE|e('html_attr') }}" />
-								</a>
-							</div>
-						{% endif %}
-
 						<div class="content">
 							<p>{{ post.EXCERPT }}</p>
 						</div>
