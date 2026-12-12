@@ -1,0 +1,13 @@
+{
+  "name": "vinny-blog",
+  "version": "1.0.0-a1",
+  "description": "Blog for phpBB - CSS Linting",
+  "scripts": {
+    "test": "npm run lint:css",
+    "lint:css": "npx --no-install stylelint \"styles/**/*.css\""
+  },
+  "devDependencies": {
+    "stylelint": "^16.0.0",
+    "stylelint-config-standard": "^36.0.0"
+  }
+}
