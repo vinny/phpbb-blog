@@ -21,6 +21,9 @@ jobs:
     uses: phpbb-extensions/test-framework/.github/workflows/tests.yml@3.3.x
     with:
       EXTNAME: vinny/blog
+      CODECOV: '1'
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   frontend-lint:
     name: Frontend CSS Lint

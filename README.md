@@ -1,6 +1,7 @@
 # Blog for phpBB
 
 [![Tests](https://github.com/vinny/phpbb-blog/actions/workflows/tests.yml/badge.svg)](https://github.com/vinny/phpbb-blog/actions/workflows/tests.yml)
+[![codecov](https://codecov.io/gh/vinny/phpbb-blog/graph/badge.svg?token=SLVZFV5WVK)](https://codecov.io/gh/vinny/phpbb-blog)
 
 Blog adds a publishing section to your phpBB board where administrators create and organize posts from the Admin Control Panel.
 
