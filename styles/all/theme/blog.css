@@ -16,9 +16,18 @@
 	float: none;
 }
 
-.vinny-blog-badge {
-	vertical-align: middle;
+.vinny-blog-featured {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
 	margin-left: 6px;
+	padding: 2px 7px;
+	font-size: 0.72em;
+	font-weight: 600;
+	vertical-align: middle;
+	border: 1px solid #c7c3bf;
+	border-radius: 3px;
+	background-color: rgba(16, 82, 137, 0.08);
 }
 
 .vinny-blog-readmore {
@@ -31,9 +40,13 @@
 	margin-top: 16px;
 }
 
-.vinny-blog-comment-pending,
-.vinny-blog-comment-reported {
-	border-left: 3px solid #d31141;
+.vinny-blog-comment .postbody .author {
+	padding-top: 4px;
+	min-height: 24px;
+}
+
+.vinny-blog-comment .post-notice {
+	clear: both;
 }
 
 .vinny-blog-comment-notice {

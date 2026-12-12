@@ -21,6 +21,8 @@ use phpbb\request\request_interface;
 use phpbb\template\template;
 use phpbb\user;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use vinny\blog\entity\comment as comment_entity;
 use vinny\blog\ext;
@@ -222,7 +224,7 @@ class comment
 	}
 
 	/**
-	* Moderate a comment directly from a post page (approve, reject, or delete).
+	* Moderate a comment directly from a post page with native AJAX confirm_box.
 	*
 	* @param int $id
 	* @param string $action
@@ -236,13 +238,19 @@ class comment
 			throw new http_exception(403, 'BLOG_COMMENT_MOD_NO_PERMISSION');
 		}
 
-		$comment_id = (int) $id;
-		$hash = $this->request->variable('hash', '');
-		if (!check_link_hash($hash, 'vinny_blog_comment_' . $comment_id))
+		$confirm_map = [
+			'approve'			=> 'BLOG_CONFIRM_APPROVE_COMMENT',
+			'reject'			=> 'BLOG_CONFIRM_REJECT_COMMENT',
+			'delete'			=> 'BLOG_CONFIRM_DELETE_COMMENT',
+			'dismiss_report'	=> 'BLOG_CONFIRM_DISMISS_REPORT',
+		];
+
+		if (!isset($confirm_map[$action]))
 		{
-			throw new http_exception(400, 'FORM_INVALID');
+			throw new http_exception(400, 'BLOG_INVALID_ACTION');
 		}
 
+		$comment_id = (int) $id;
 		$comment = $this->comment_operator->get_comment($comment_id);
 		if (!$comment)
 		{
@@ -254,45 +262,68 @@ class comment
 			? $this->helper->route('vinny_blog_post', ['slug' => $post->get_slug()]) . '#comments'
 			: $this->helper->route('vinny_blog_index');
 
-		switch ($action)
+		if (confirm_box(true))
 		{
-			case 'approve':
-				$this->comment_operator->approve_comment($comment_id, (int) $this->user->data['user_id']);
-				$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment', [$comment_id]);
-				$this->log->add('mod', $this->user->data['user_id'], $this->user->ip, 'LOG_BLOG_COMMENT_APPROVED', false, [$post ? $post->get_title() : $comment->get_post_id()]);
-				$message_key = 'BLOG_COMMENT_APPROVED';
-				break;
+			switch ($action)
+			{
+				case 'approve':
+					$this->comment_operator->approve_comment($comment_id, (int) $this->user->data['user_id']);
+					$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment', [$comment_id]);
+					$this->log->add('mod', $this->user->data['user_id'], $this->user->ip, 'LOG_BLOG_COMMENT_APPROVED', false, [$post ? $post->get_title() : $comment->get_post_id()]);
+					$message_key = 'BLOG_COMMENT_APPROVED';
+					$ajax_key = 'BLOG_COMMENT_APPROVED_AJAX';
+					break;
 
-			case 'reject':
-				$this->comment_operator->reject_comment($comment_id, (int) $this->user->data['user_id']);
-				$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment', [$comment_id]);
-				$this->log->add('mod', $this->user->data['user_id'], $this->user->ip, 'LOG_BLOG_COMMENT_REJECTED', false, [$post ? $post->get_title() : $comment->get_post_id()]);
-				$message_key = 'BLOG_COMMENT_REJECTED';
-				break;
+				case 'reject':
+					$this->comment_operator->reject_comment($comment_id, (int) $this->user->data['user_id']);
+					$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment', [$comment_id]);
+					$this->log->add('mod', $this->user->data['user_id'], $this->user->ip, 'LOG_BLOG_COMMENT_REJECTED', false, [$post ? $post->get_title() : $comment->get_post_id()]);
+					$message_key = 'BLOG_COMMENT_REJECTED';
+					$ajax_key = 'BLOG_COMMENT_REJECTED_AJAX';
+					break;
 
-			case 'delete':
-				$this->comment_operator->delete_comment($comment_id);
-				$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment', [$comment_id]);
-				$this->log->add('mod', $this->user->data['user_id'], $this->user->ip, 'LOG_BLOG_COMMENT_DELETED', false, [$post ? $post->get_title() : $comment->get_post_id()]);
-				$message_key = 'BLOG_COMMENT_DELETED';
-				break;
+				case 'delete':
+					$this->comment_operator->delete_comment($comment_id);
+					$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment', [$comment_id]);
+					$this->log->add('mod', $this->user->data['user_id'], $this->user->ip, 'LOG_BLOG_COMMENT_DELETED', false, [$post ? $post->get_title() : $comment->get_post_id()]);
+					$message_key = 'BLOG_COMMENT_DELETED';
+					$ajax_key = 'BLOG_COMMENT_DELETED_AJAX';
+					break;
 
-			case 'dismiss_report':
-				$this->comment_operator->dismiss_report($comment_id);
-				$this->log->add('mod', $this->user->data['user_id'], $this->user->ip, 'LOG_BLOG_COMMENT_REPORT_DISMISSED', false, [$post ? $post->get_title() : $comment->get_post_id()]);
-				$message_key = 'BLOG_COMMENT_REPORT_DISMISSED';
-				break;
+				case 'dismiss_report':
+					$this->comment_operator->dismiss_report($comment_id);
+					$this->log->add('mod', $this->user->data['user_id'], $this->user->ip, 'LOG_BLOG_COMMENT_REPORT_DISMISSED', false, [$post ? $post->get_title() : $comment->get_post_id()]);
+					$message_key = 'BLOG_COMMENT_REPORT_DISMISSED';
+					$ajax_key = 'BLOG_COMMENT_REPORT_DISMISSED_AJAX';
+					break;
+			}
 
-			default:
-				throw new http_exception(400, 'BLOG_INVALID_ACTION');
+			if ($this->request->is_ajax())
+			{
+				return new JsonResponse([
+					'MESSAGE_TITLE'	=> $this->language->lang('INFORMATION'),
+					'MESSAGE_TEXT'	=> $this->language->lang($ajax_key),
+					'REFRESH_DATA'	=> [
+						'time'	=> 2,
+						'url'	=> $redirect_url,
+					],
+				]);
+			}
+
+			meta_refresh(2, $redirect_url);
+
+			return $this->helper->message($message_key, [
+				'<a href="' . $redirect_url . '">',
+				'</a>',
+			]);
 		}
 
-		meta_refresh(2, $redirect_url);
+		confirm_box(false, $this->language->lang($confirm_map[$action]), build_hidden_fields([
+			'id'		=> $comment_id,
+			'action'	=> $action,
+		]));
 
-		return $this->helper->message($message_key, [
-			'<a href="' . $redirect_url . '">',
-			'</a>',
-		]);
+		return new RedirectResponse($redirect_url);
 	}
 
 	/**

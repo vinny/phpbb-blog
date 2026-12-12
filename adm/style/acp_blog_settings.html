@@ -49,6 +49,22 @@
 			<dt><label for="vinny_blog_index_count">{{ lang('ACP_BLOG_INDEX_COUNT') }}{{ lang('COLON') }}</label><br /><span>{{ lang('ACP_BLOG_INDEX_COUNT_EXPLAIN') }}</span></dt>
 			<dd><input type="number" id="vinny_blog_index_count" name="vinny_blog_index_count" value="{{ VINNY_BLOG_INDEX_COUNT }}" min="1" max="10" /></dd>
 		</dl>
+
+		<dl>
+			<dt><label for="vinny_blog_related_posts">{{ lang('ACP_BLOG_RELATED_POSTS') }}{{ lang('COLON') }}</label><br /><span>{{ lang('ACP_BLOG_RELATED_POSTS_EXPLAIN') }}</span></dt>
+			<dd>
+				<label><input type="radio" class="radio" id="vinny_blog_related_posts" name="vinny_blog_related_posts" value="1"{% if VINNY_BLOG_RELATED_POSTS %} checked="checked"{% endif %} /> {{ lang('YES') }}</label>
+				<label><input type="radio" class="radio" name="vinny_blog_related_posts" value="0"{% if not VINNY_BLOG_RELATED_POSTS %} checked="checked"{% endif %} /> {{ lang('NO') }}</label>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="vinny_blog_feeds_enabled">{{ lang('ACP_BLOG_FEEDS_ENABLED') }}{{ lang('COLON') }}</label><br /><span>{{ lang('ACP_BLOG_FEEDS_ENABLED_EXPLAIN') }}</span></dt>
+			<dd>
+				<label><input type="radio" class="radio" id="vinny_blog_feeds_enabled" name="vinny_blog_feeds_enabled" value="1"{% if VINNY_BLOG_FEEDS_ENABLED %} checked="checked"{% endif %} /> {{ lang('YES') }}</label>
+				<label><input type="radio" class="radio" name="vinny_blog_feeds_enabled" value="0"{% if not VINNY_BLOG_FEEDS_ENABLED %} checked="checked"{% endif %} /> {{ lang('NO') }}</label>
+			</dd>
+		</dl>
 	</fieldset>
 
 	<fieldset>

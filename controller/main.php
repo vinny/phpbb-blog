@@ -299,15 +299,19 @@ class main
 			]);
 		}
 
-		$related_ids = $this->tag_operator->get_related_post_ids($post->get_id(), $post->get_category_id(), 4);
-		$related_posts = $this->post_operator->get_posts_by_ids($related_ids);
-		foreach ($related_posts as $related)
+		$related_enabled = !isset($this->config['vinny_blog_related_posts']) || !empty($this->config['vinny_blog_related_posts']);
+		if ($related_enabled)
 		{
-			$this->template->assign_block_vars('related_posts', [
-				'TITLE'	=> $related->get_title(),
-				'DATE'	=> $this->user->format_date($related->get_published_time() ?: $related->get_created_time()),
-				'U_VIEW'=> $this->helper->route('vinny_blog_post', ['slug' => $related->get_slug()]),
-			]);
+			$related_ids = $this->tag_operator->get_related_post_ids($post->get_id(), $post->get_category_id(), 4);
+			$related_posts = $this->post_operator->get_posts_by_ids($related_ids);
+			foreach ($related_posts as $related)
+			{
+				$this->template->assign_block_vars('related_posts', [
+					'TITLE'	=> $related->get_title(),
+					'DATE'	=> $this->user->format_date($related->get_published_time() ?: $related->get_created_time()),
+					'U_VIEW'=> $this->helper->route('vinny_blog_post', ['slug' => $related->get_slug()]),
+				]);
+			}
 		}
 
 		$is_comment_mod = $this->auth->acl_get('m_blog_comment') || $this->auth->acl_get('a_blog');
@@ -360,8 +364,6 @@ class main
 
 		foreach ($approved_comments as $comment)
 		{
-			$hash = $is_comment_mod ? generate_link_hash('vinny_blog_comment_' . $comment->get_id()) : '';
-
 			$this->template->assign_block_vars('blog_comments', [
 				'ID'				=> $comment->get_id(),
 				'AUTHOR_FULL'		=> $comment->get_author_id() > 0 && $comment->get_author_id() !== ANONYMOUS
@@ -378,21 +380,19 @@ class main
 					? $this->helper->route('vinny_blog_comment_report', ['id' => $comment->get_id()])
 					: '',
 				'U_DISMISS_REPORT'	=> ($is_comment_mod && $comment->is_reported())
-					? $this->helper->route('vinny_blog_comment_moderate', ['id' => $comment->get_id(), 'action' => 'dismiss_report', 'hash' => $hash])
+					? $this->helper->route('vinny_blog_comment_moderate', ['id' => $comment->get_id(), 'action' => 'dismiss_report'])
 					: '',
 				'U_REJECT'			=> $is_comment_mod
-					? $this->helper->route('vinny_blog_comment_moderate', ['id' => $comment->get_id(), 'action' => 'reject', 'hash' => $hash])
+					? $this->helper->route('vinny_blog_comment_moderate', ['id' => $comment->get_id(), 'action' => 'reject'])
 					: '',
 				'U_DELETE'			=> $is_comment_mod
-					? $this->helper->route('vinny_blog_comment_moderate', ['id' => $comment->get_id(), 'action' => 'delete', 'hash' => $hash])
+					? $this->helper->route('vinny_blog_comment_moderate', ['id' => $comment->get_id(), 'action' => 'delete'])
 					: '',
 			]);
 		}
 
 		foreach ($pending_comments as $comment)
 		{
-			$hash = generate_link_hash('vinny_blog_comment_' . $comment->get_id());
-
 			$this->template->assign_block_vars('blog_pending_comments', [
 				'ID'			=> $comment->get_id(),
 				'AUTHOR_FULL'	=> $comment->get_author_id() > 0 && $comment->get_author_id() !== ANONYMOUS
@@ -400,9 +400,9 @@ class main
 					: $comment->get_author_name(),
 				'DATE'			=> $this->user->format_date($comment->get_created_time()),
 				'TEXT'			=> $comment->get_text_for_display(),
-				'U_APPROVE'		=> $this->helper->route('vinny_blog_comment_moderate', ['id' => $comment->get_id(), 'action' => 'approve', 'hash' => $hash]),
-				'U_REJECT'		=> $this->helper->route('vinny_blog_comment_moderate', ['id' => $comment->get_id(), 'action' => 'reject', 'hash' => $hash]),
-				'U_DELETE'		=> $this->helper->route('vinny_blog_comment_moderate', ['id' => $comment->get_id(), 'action' => 'delete', 'hash' => $hash]),
+				'U_APPROVE'		=> $this->helper->route('vinny_blog_comment_moderate', ['id' => $comment->get_id(), 'action' => 'approve']),
+				'U_REJECT'		=> $this->helper->route('vinny_blog_comment_moderate', ['id' => $comment->get_id(), 'action' => 'reject']),
+				'U_DELETE'		=> $this->helper->route('vinny_blog_comment_moderate', ['id' => $comment->get_id(), 'action' => 'delete']),
 			]);
 		}
 
@@ -497,8 +497,12 @@ class main
 			'U_COMMENT_ACTION'			=> $this->helper->route('vinny_blog_comment_add', ['slug' => $post->get_slug()]),
 			'U_COMMENT_PREVIEW'			=> $post_url . '#comment-preview',
 			'U_BLOG_INDEX'				=> $this->helper->route('vinny_blog_index'),
-			'U_BLOG_FEED_RSS'			=> $this->helper->route('vinny_blog_feed_rss'),
-			'U_BLOG_FEED_ATOM'			=> $this->helper->route('vinny_blog_feed_atom'),
+			'U_BLOG_FEED_RSS'			=> (!isset($this->config['vinny_blog_feeds_enabled']) || !empty($this->config['vinny_blog_feeds_enabled']))
+				? $this->helper->route('vinny_blog_feed_rss')
+				: '',
+			'U_BLOG_FEED_ATOM'			=> (!isset($this->config['vinny_blog_feeds_enabled']) || !empty($this->config['vinny_blog_feeds_enabled']))
+				? $this->helper->route('vinny_blog_feed_atom')
+				: '',
 		]));
 
 		return $this->helper->render('@vinny_blog/blog_view.html', $seo_meta['META_TITLE']);
@@ -700,8 +704,12 @@ class main
 			'TOTAL_POSTS'				=> $this->language->lang('BLOG_TOTAL_POSTS', $total_posts),
 			'PAGE_NUMBER'				=> $this->pagination->on_page($total_posts, $limit, $start),
 			'U_BLOG_INDEX'				=> $this->helper->route('vinny_blog_index'),
-			'U_BLOG_FEED_RSS'			=> $this->helper->route('vinny_blog_feed_rss'),
-			'U_BLOG_FEED_ATOM'			=> $this->helper->route('vinny_blog_feed_atom'),
+			'U_BLOG_FEED_RSS'			=> (!isset($this->config['vinny_blog_feeds_enabled']) || !empty($this->config['vinny_blog_feeds_enabled']))
+				? $this->helper->route('vinny_blog_feed_rss')
+				: '',
+			'U_BLOG_FEED_ATOM'			=> (!isset($this->config['vinny_blog_feeds_enabled']) || !empty($this->config['vinny_blog_feeds_enabled']))
+				? $this->helper->route('vinny_blog_feed_atom')
+				: '',
 		]));
 
 		return $this->helper->render('@vinny_blog/blog_index.html', $page_title);

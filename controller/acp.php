@@ -207,6 +207,8 @@ class acp
 				$this->config->set('vinny_blog_comments_approval', $this->request->variable('vinny_blog_comments_approval', 0));
 				$this->config->set('vinny_blog_index_block', $this->request->variable('vinny_blog_index_block', 0));
 				$this->config->set('vinny_blog_index_count', $index_count);
+				$this->config->set('vinny_blog_related_posts', $this->request->variable('vinny_blog_related_posts', 0));
+				$this->config->set('vinny_blog_feeds_enabled', $this->request->variable('vinny_blog_feeds_enabled', 0));
 
 				$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_ACP_BLOG_SETTINGS');
 
@@ -226,6 +228,8 @@ class acp
 			'VINNY_BLOG_COMMENTS_APPROVAL'	=> (bool) $this->config['vinny_blog_comments_approval'],
 			'VINNY_BLOG_INDEX_BLOCK'		=> !empty($this->config['vinny_blog_index_block']),
 			'VINNY_BLOG_INDEX_COUNT'		=> isset($this->config['vinny_blog_index_count']) ? (int) $this->config['vinny_blog_index_count'] : 3,
+			'VINNY_BLOG_RELATED_POSTS'		=> !isset($this->config['vinny_blog_related_posts']) || !empty($this->config['vinny_blog_related_posts']),
+			'VINNY_BLOG_FEEDS_ENABLED'		=> !isset($this->config['vinny_blog_feeds_enabled']) || !empty($this->config['vinny_blog_feeds_enabled']),
 			'U_ACTION'						=> $this->u_action,
 		]);
 	}

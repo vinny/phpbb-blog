@@ -20,7 +20,7 @@
 				{% INCLUDE 'posting_buttons.html' %}
 
 				<div id="message-box" class="message-box">
-					<label for="message">{{ lang('BLOG_COMMENT_LABEL') }}{{ lang('COLON') }}</label>
+					<label for="message" class="sr-only">{{ lang('BLOG_COMMENT_LABEL') }}</label>
 					<textarea name="message" id="message" rows="6" cols="76" onselect="storeCaret(this);" onclick="storeCaret(this);" onkeyup="storeCaret(this);" onfocus="initInsertions();" class="inputbox" required="required">{{ COMMENT_DRAFT }}</textarea>
 				</div>
 			</fieldset>

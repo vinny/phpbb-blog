@@ -147,6 +147,11 @@ class feed
 			throw new http_exception(404, 'BLOG_DISABLED');
 		}
 
+		if (isset($this->config['vinny_blog_feeds_enabled']) && empty($this->config['vinny_blog_feeds_enabled']))
+		{
+			throw new http_exception(404, 'BLOG_FEEDS_DISABLED');
+		}
+
 		if (!$this->auth->acl_get('u_blog_view'))
 		{
 			throw new http_exception(403, 'BLOG_NO_PERMISSION');

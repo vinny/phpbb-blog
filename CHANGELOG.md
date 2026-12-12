@@ -33,6 +33,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - BBCode toolbars and post/comment preview in both the ACP post editor and the frontend comment form.
 - Comment reporting workflow (`/blog/comment/{id}/report`) with alerts in the frontend comment list and a **Reported** filter tab with dismiss action in the ACP.
 - Optional **Latest blog posts** block on the board index configurable in ACP settings (`vinny_blog_index_block`, `vinny_blog_index_count`).
+- ACP settings to enable or disable related posts (`vinny_blog_related_posts`) and RSS/Atom feeds (`vinny_blog_feeds_enabled`).
+- Native AJAX `confirm_box` dialogs for frontend comment moderation actions (approve, reject, delete, dismiss report) and viewtopic-aligned comment layout.
 - PHPUnit unit test suite and GitHub Actions CI workflow (`.github/workflows/tests.yml`).
 
 ### Removed
