@@ -52,11 +52,15 @@ class feed_test extends \phpbb_test_case
 	/** @var mixed */
 	protected $orig_config;
 
+	/** @var mixed */
+	protected $orig_user;
+
 	protected function setUp(): void
 	{
 		parent::setUp();
 
 		$this->orig_config = isset($GLOBALS['config']) ? $GLOBALS['config'] : null;
+		$this->orig_user = isset($GLOBALS['user']) ? $GLOBALS['user'] : null;
 		$GLOBALS['config'] = new config([
 			'force_server_vars'	=> true,
 			'server_protocol'	=> 'https://',
@@ -64,6 +68,10 @@ class feed_test extends \phpbb_test_case
 			'server_port'		=> 443,
 			'script_path'		=> '',
 		]);
+		$GLOBALS['user'] = (object) [
+			'host'	=> 'example.com',
+			'page'	=> ['root_script_path' => '/'],
+		];
 
 		$this->auth = $this->getMockBuilder(auth::class)->disableOriginalConstructor()->getMock();
 		$this->cache = $this->getMockBuilder(cache_interface::class)->getMock();
@@ -84,6 +92,7 @@ class feed_test extends \phpbb_test_case
 	protected function tearDown(): void
 	{
 		$GLOBALS['config'] = $this->orig_config;
+		$GLOBALS['user'] = $this->orig_user;
 		parent::tearDown();
 	}
 
