@@ -22,7 +22,7 @@
 			<h2 class="topic-title">
 				{{ POST_TITLE }}
 				{% if S_POST_STICKY %}
-					<span class="vinny-blog-featured" title="{{ lang('BLOG_STICKY')|e('html_attr') }}"><i class="icon fa-thumb-tack fa-fw" aria-hidden="true"></i><span>{{ lang('BLOG_STICKY') }}</span></span>
+					<span class="vinny-blog-featured" title="{{ lang('BLOG_STICKY') }}"><i class="icon fa-thumb-tack fa-fw" aria-hidden="true"></i><span>{{ lang('BLOG_STICKY') }}</span></span>
 				{% endif %}
 			</h2>
 
@@ -66,12 +66,12 @@
 {% if U_PREV_POST or U_NEXT_POST %}
 	<fieldset class="display-options">
 		{% if U_PREV_POST %}
-			<a href="{{ U_PREV_POST }}" class="left-box arrow-{{ S_CONTENT_FLOW_BEGIN }}" title="{{ PREV_POST_TITLE|e('html_attr') }}">
+			<a href="{{ U_PREV_POST }}" class="left-box arrow-{{ S_CONTENT_FLOW_BEGIN }}" title="{{ PREV_POST_TITLE }}">
 				<i class="icon fa-angle-{{ S_CONTENT_FLOW_BEGIN }} fa-fw icon-black" aria-hidden="true"></i><span>{{ lang('BLOG_PREV_POST') }}</span>
 			</a>
 		{% endif %}
 		{% if U_NEXT_POST %}
-			<a href="{{ U_NEXT_POST }}" class="right-box arrow-{{ S_CONTENT_FLOW_END }}" title="{{ NEXT_POST_TITLE|e('html_attr') }}">
+			<a href="{{ U_NEXT_POST }}" class="right-box arrow-{{ S_CONTENT_FLOW_END }}" title="{{ NEXT_POST_TITLE }}">
 				<i class="icon fa-angle-{{ S_CONTENT_FLOW_END }} fa-fw icon-black" aria-hidden="true"></i><span>{{ lang('BLOG_NEXT_POST') }}</span>
 			</a>
 		{% endif %}
@@ -117,17 +117,17 @@
 
 								<ul class="post-buttons">
 									<li>
-										<a href="{{ comment.U_APPROVE }}" class="button button-icon-only" data-ajax="post_visibility" title="{{ lang('BLOG_APPROVE_COMMENT')|e('html_attr') }}">
+										<a href="{{ comment.U_APPROVE }}" class="button button-icon-only" data-ajax="post_visibility" title="{{ lang('BLOG_APPROVE_COMMENT') }}">
 											<i class="icon fa-check fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BLOG_APPROVE_COMMENT') }}</span>
 										</a>
 									</li>
 									<li>
-										<a href="{{ comment.U_REJECT }}" class="button button-icon-only" data-ajax="post_visibility" title="{{ lang('BLOG_REJECT_COMMENT')|e('html_attr') }}">
+										<a href="{{ comment.U_REJECT }}" class="button button-icon-only" data-ajax="post_visibility" title="{{ lang('BLOG_REJECT_COMMENT') }}">
 											<i class="icon fa-ban fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BLOG_REJECT_COMMENT') }}</span>
 										</a>
 									</li>
 									<li>
-										<a href="{{ comment.U_DELETE }}" class="button button-icon-only" data-ajax="post_visibility" title="{{ lang('DELETE')|e('html_attr') }}">
+										<a href="{{ comment.U_DELETE }}" class="button button-icon-only" data-ajax="post_visibility" title="{{ lang('DELETE') }}">
 											<i class="icon fa-times fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('DELETE') }}</span>
 										</a>
 									</li>
@@ -162,26 +162,26 @@
 								<ul class="post-buttons">
 									{% if comment.U_REPORT %}
 										<li>
-											<a href="{{ comment.U_REPORT }}" class="button button-icon-only" title="{{ lang('BLOG_REPORT_COMMENT')|e('html_attr') }}">
+											<a href="{{ comment.U_REPORT }}" class="button button-icon-only" title="{{ lang('BLOG_REPORT_COMMENT') }}">
 												<i class="icon fa-exclamation fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BLOG_REPORT_COMMENT') }}</span>
 											</a>
 										</li>
 									{% endif %}
 									{% if S_COMMENT_MOD and comment.U_DISMISS_REPORT %}
 										<li>
-											<a href="{{ comment.U_DISMISS_REPORT }}" class="button button-icon-only" data-ajax="post_visibility" title="{{ lang('BLOG_DISMISS_REPORT')|e('html_attr') }}">
+											<a href="{{ comment.U_DISMISS_REPORT }}" class="button button-icon-only" data-ajax="post_visibility" title="{{ lang('BLOG_DISMISS_REPORT') }}">
 												<i class="icon fa-check-circle fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BLOG_DISMISS_REPORT') }}</span>
 											</a>
 										</li>
 									{% endif %}
 									{% if S_COMMENT_MOD %}
 										<li>
-											<a href="{{ comment.U_REJECT }}" class="button button-icon-only" data-ajax="post_visibility" title="{{ lang('BLOG_REJECT_COMMENT')|e('html_attr') }}">
+											<a href="{{ comment.U_REJECT }}" class="button button-icon-only" data-ajax="post_visibility" title="{{ lang('BLOG_REJECT_COMMENT') }}">
 												<i class="icon fa-ban fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BLOG_REJECT_COMMENT') }}</span>
 											</a>
 										</li>
 										<li>
-											<a href="{{ comment.U_DELETE }}" class="button button-icon-only" data-ajax="post_visibility" title="{{ lang('DELETE')|e('html_attr') }}">
+											<a href="{{ comment.U_DELETE }}" class="button button-icon-only" data-ajax="post_visibility" title="{{ lang('DELETE') }}">
 												<i class="icon fa-times fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('DELETE') }}</span>
 											</a>
 										</li>

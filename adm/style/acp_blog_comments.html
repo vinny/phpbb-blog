@@ -61,15 +61,15 @@
 				<td>{{ comment.DATE }}</td>
 				<td class="actions">
 					{% if comment.S_REPORTED %}
-						<a href="{{ comment.U_DISMISS_REPORT }}" title="{{ lang('ACP_BLOG_DISMISS_REPORT')|e('html_attr') }}"><i class="icon acp-icon acp-icon-move-up fa-flag fa-fw" aria-hidden="true"></i></a>
+						<a href="{{ comment.U_DISMISS_REPORT }}" title="{{ lang('ACP_BLOG_DISMISS_REPORT') }}"><i class="icon acp-icon acp-icon-move-up fa-flag fa-fw" aria-hidden="true"></i></a>
 					{% endif %}
 					{% if not comment.S_APPROVED %}
-						<a href="{{ comment.U_APPROVE }}"{% if FILTER_STATUS != 'all' %} data-ajax="row_delete"{% endif %} title="{{ lang('ACP_BLOG_APPROVE')|e('html_attr') }}"><i class="icon acp-icon acp-icon-resync fa-check-circle fa-fw" aria-hidden="true"></i></a>
+						<a href="{{ comment.U_APPROVE }}"{% if FILTER_STATUS != 'all' %} data-ajax="row_delete"{% endif %} title="{{ lang('ACP_BLOG_APPROVE') }}"><i class="icon acp-icon acp-icon-resync fa-check-circle fa-fw" aria-hidden="true"></i></a>
 					{% endif %}
 					{% if not comment.S_REJECTED %}
-						<a href="{{ comment.U_REJECT }}"{% if FILTER_STATUS != 'all' %} data-ajax="row_delete"{% endif %} title="{{ lang('ACP_BLOG_REJECT')|e('html_attr') }}"><i class="icon acp-icon acp-icon-settings fa-minus-circle fa-fw" aria-hidden="true"></i></a>
+						<a href="{{ comment.U_REJECT }}"{% if FILTER_STATUS != 'all' %} data-ajax="row_delete"{% endif %} title="{{ lang('ACP_BLOG_REJECT') }}"><i class="icon acp-icon acp-icon-settings fa-minus-circle fa-fw" aria-hidden="true"></i></a>
 					{% endif %}
-					<a href="{{ comment.U_DELETE }}" data-ajax="row_delete" title="{{ lang('DELETE')|e('html_attr') }}">{{ ICON_DELETE }}</a>
+					<a href="{{ comment.U_DELETE }}" data-ajax="row_delete" title="{{ lang('DELETE') }}">{{ ICON_DELETE }}</a>
 				</td>
 			</tr>
 		{% else %}

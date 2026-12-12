@@ -4,29 +4,29 @@
 		{% DEFINE INCLUDED_VINNYBLOGCSS = true %}
 	{% endif %}
 	{% if CANONICAL_URL %}
-		<link rel="canonical" href="{{ CANONICAL_URL|e('html_attr') }}" />
+		<link rel="canonical" href="{{ CANONICAL_URL|e('html') }}" />
 	{% endif %}
 	{% if META_DESCRIPTION %}
-		<meta name="description" content="{{ META_DESCRIPTION|e('html_attr') }}" />
+		<meta name="description" content="{{ META_DESCRIPTION|e('html') }}" />
 	{% endif %}
 	{% if OG_TITLE %}
-		<meta property="og:type" content="{{ OG_TYPE|e('html_attr') }}" />
-		<meta property="og:title" content="{{ OG_TITLE|e('html_attr') }}" />
+		<meta property="og:type" content="{{ OG_TYPE }}" />
+		<meta property="og:title" content="{{ OG_TITLE }}" />
 		{% if OG_DESCRIPTION %}
-			<meta property="og:description" content="{{ OG_DESCRIPTION|e('html_attr') }}" />
+			<meta property="og:description" content="{{ OG_DESCRIPTION|e('html') }}" />
 		{% endif %}
 		{% if OG_URL %}
-			<meta property="og:url" content="{{ OG_URL|e('html_attr') }}" />
+			<meta property="og:url" content="{{ OG_URL|e('html') }}" />
 		{% endif %}
 		{% if OG_SITE_NAME %}
-			<meta property="og:site_name" content="{{ OG_SITE_NAME|e('html_attr') }}" />
+			<meta property="og:site_name" content="{{ OG_SITE_NAME }}" />
 		{% endif %}
 	{% endif %}
 	{% if U_BLOG_FEED_RSS %}
-		<link rel="alternate" type="application/rss+xml" title="{{ BLOG_TITLE|e('html_attr') }} RSS" href="{{ U_BLOG_FEED_RSS|e('html_attr') }}" />
+		<link rel="alternate" type="application/rss+xml" title="{{ BLOG_TITLE }} RSS" href="{{ U_BLOG_FEED_RSS }}" />
 	{% endif %}
 	{% if U_BLOG_FEED_ATOM %}
-		<link rel="alternate" type="application/atom+xml" title="{{ BLOG_TITLE|e('html_attr') }} Atom" href="{{ U_BLOG_FEED_ATOM|e('html_attr') }}" />
+		<link rel="alternate" type="application/atom+xml" title="{{ BLOG_TITLE }} Atom" href="{{ U_BLOG_FEED_ATOM }}" />
 	{% endif %}
 	{% if SCHEMA_JSON_LD %}
 		<script type="application/ld+json">{{ SCHEMA_JSON_LD|raw }}</script>

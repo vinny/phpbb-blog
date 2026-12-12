@@ -4,8 +4,8 @@
 			<div class="inner">
 				<h3>{{ lang('BLOG_SEARCH') }}</h3>
 				<form method="get" action="{{ U_BLOG_SEARCH }}" class="vinny-blog-search-form">
-					<input type="search" name="q" value="{{ BLOG_SEARCH_QUERY }}" placeholder="{{ lang('BLOG_SEARCH_PLACEHOLDER')|e('html_attr') }}" class="inputbox" />
-					<button type="submit" class="button button-icon-only" title="{{ lang('BLOG_SEARCH')|e('html_attr') }}">
+					<input type="search" name="q" value="{{ BLOG_SEARCH_QUERY }}" placeholder="{{ lang('BLOG_SEARCH_PLACEHOLDER') }}" class="inputbox" />
+					<button type="submit" class="button button-icon-only" title="{{ lang('BLOG_SEARCH') }}">
 						<i class="icon fa-search fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BLOG_SEARCH') }}</span>
 					</button>
 				</form>
@@ -88,7 +88,7 @@
 									{% for cell in week.days %}
 										<td class="{% if cell.S_EMPTY %}empty{% endif %}{% if cell.S_TODAY %} today{% endif %}{% if cell.S_ACTIVE %} active{% endif %}{% if cell.S_HAS_POSTS %} has-posts{% endif %}">
 											{% if cell.S_HAS_POSTS %}
-												<a href="{{ cell.U_DAY }}" title="{{ cell.TITLE|e('html_attr') }}">{{ cell.DAY }}</a>
+												<a href="{{ cell.U_DAY }}" title="{{ cell.TITLE }}">{{ cell.DAY }}</a>
 											{% elseif not cell.S_EMPTY %}
 												{{ cell.DAY }}
 											{% else %}
@@ -137,12 +137,12 @@
 				<h3>{{ lang('BLOG_FEEDS') }}</h3>
 				<div class="vinny-blog-feeds">
 					{% if U_BLOG_FEED_RSS %}
-						<a href="{{ U_BLOG_FEED_RSS }}" class="button" title="{{ lang('BLOG_FEED_RSS')|e('html_attr') }}">
+						<a href="{{ U_BLOG_FEED_RSS }}" class="button" title="{{ lang('BLOG_FEED_RSS') }}">
 							<i class="icon fa-rss fa-fw" aria-hidden="true"></i><span>{{ lang('BLOG_FEED_RSS') }}</span>
 						</a>
 					{% endif %}
 					{% if U_BLOG_FEED_ATOM %}
-						<a href="{{ U_BLOG_FEED_ATOM }}" class="button" title="{{ lang('BLOG_FEED_ATOM')|e('html_attr') }}">
+						<a href="{{ U_BLOG_FEED_ATOM }}" class="button" title="{{ lang('BLOG_FEED_ATOM') }}">
 							<i class="icon fa-rss-square fa-fw" aria-hidden="true"></i><span>{{ lang('BLOG_FEED_ATOM') }}</span>
 						</a>
 					{% endif %}
