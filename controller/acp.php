@@ -871,7 +871,7 @@ class acp
 		$total_filtered = $this->comment_operator->count_comments($filters);
 
 		$user_ids = [];
-		$post_titles = [];
+		$post_ids = [];
 		foreach ($comments as $comment)
 		{
 			if ($comment->get_author_id() > 0)
@@ -882,11 +882,15 @@ class acp
 			{
 				$user_ids[] = $comment->get_reported_by();
 			}
-			$pid = $comment->get_post_id();
-			if (!isset($post_titles[$pid]))
+			$post_ids[] = $comment->get_post_id();
+		}
+
+		$post_titles = [];
+		if (!empty($post_ids))
+		{
+			foreach ($this->post_operator->get_posts_by_ids($post_ids) as $post)
 			{
-				$post = $this->post_operator->get_post($pid);
-				$post_titles[$pid] = $post ? $post->get_title() : '#' . $pid;
+				$post_titles[$post->get_id()] = $post->get_title();
 			}
 		}
 
@@ -910,7 +914,7 @@ class acp
 				'AUTHOR_FULL'		=> $author_full,
 				'AUTHOR_IP'			=> $comment->get_author_ip(),
 				'TEXT'				=> $comment->get_text_for_display(),
-				'POST_TITLE'		=> $post_titles[$comment->get_post_id()],
+				'POST_TITLE'		=> isset($post_titles[$comment->get_post_id()]) ? $post_titles[$comment->get_post_id()] : '#' . $comment->get_post_id(),
 				'DATE'				=> $this->user->format_date($comment->get_created_time()),
 				'S_PENDING'			=> $comment->is_pending(),
 				'S_APPROVED'		=> $comment->is_approved(),

@@ -166,8 +166,8 @@ class feed
 	protected function build_rss_xml()
 	{
 		$board_url = generate_board_url();
-		$blog_url = $this->make_absolute_url($this->helper->route('vinny_blog_index'), $board_url);
-		$feed_url = $this->make_absolute_url($this->helper->route('vinny_blog_feed_rss'), $board_url);
+		$blog_url = $this->make_absolute_url($this->helper->route('vinny_blog_index', [], false, ''), $board_url);
+		$feed_url = $this->make_absolute_url($this->helper->route('vinny_blog_feed_rss', [], false, ''), $board_url);
 		$title = $this->config['vinny_blog_title'] ?: $this->language->lang('BLOG');
 		$description = $this->config['vinny_blog_description'] ?: $this->config['sitename'];
 
@@ -186,7 +186,7 @@ class feed
 
 		foreach ($posts as $post)
 		{
-			$post_url = $this->make_absolute_url($this->helper->route('vinny_blog_post', ['slug' => $post->get_slug()]), $board_url);
+			$post_url = $this->make_absolute_url($this->helper->route('vinny_blog_post', ['slug' => $post->get_slug()], false, ''), $board_url);
 			$pub_date = gmdate('r', $post->get_published_time() ?: $post->get_created_time());
 			$cat = isset($categories[$post->get_category_id()]) ? $categories[$post->get_category_id()] : null;
 
@@ -217,8 +217,8 @@ class feed
 	protected function build_atom_xml()
 	{
 		$board_url = generate_board_url();
-		$blog_url = $this->make_absolute_url($this->helper->route('vinny_blog_index'), $board_url);
-		$feed_url = $this->make_absolute_url($this->helper->route('vinny_blog_feed_atom'), $board_url);
+		$blog_url = $this->make_absolute_url($this->helper->route('vinny_blog_index', [], false, ''), $board_url);
+		$feed_url = $this->make_absolute_url($this->helper->route('vinny_blog_feed_atom', [], false, ''), $board_url);
 		$title = $this->config['vinny_blog_title'] ?: $this->language->lang('BLOG');
 		$description = $this->config['vinny_blog_description'] ?: $this->config['sitename'];
 
@@ -240,7 +240,7 @@ class feed
 
 		foreach ($posts as $post)
 		{
-			$post_url = $this->make_absolute_url($this->helper->route('vinny_blog_post', ['slug' => $post->get_slug()]), $board_url);
+			$post_url = $this->make_absolute_url($this->helper->route('vinny_blog_post', ['slug' => $post->get_slug()], false, ''), $board_url);
 			$published = gmdate('c', $post->get_published_time() ?: $post->get_created_time());
 			$updated = gmdate('c', $post->get_updated_time() ?: $post->get_published_time() ?: $post->get_created_time());
 			$author = $this->user_loader->get_username($post->get_author_id(), 'username');

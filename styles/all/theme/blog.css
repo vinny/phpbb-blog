@@ -25,7 +25,7 @@
 	font-size: 0.72em;
 	font-weight: 600;
 	vertical-align: middle;
-	border: 1px solid #c7c3bf;
+	border: 1px solid rgba(128, 128, 128, 0.35);
 	border-radius: 3px;
 	background-color: rgba(16, 82, 137, 0.08);
 }
@@ -75,7 +75,7 @@
 .vinny-blog-tag {
 	display: inline-block;
 	padding: 3px 8px;
-	border: 1px solid #c7c3bf;
+	border: 1px solid rgba(128, 128, 128, 0.35);
 	border-radius: 3px;
 	font-size: 1.1em;
 	text-decoration: none;

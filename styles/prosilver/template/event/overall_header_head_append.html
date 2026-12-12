@@ -1,5 +1,8 @@
 {% if S_VINNY_BLOG_PAGE %}
-	{% INCLUDECSS '@vinny_blog/blog.css' %}
+	{% if not definition.INCLUDED_VINNYBLOGCSS %}
+		{% INCLUDECSS '@vinny_blog/blog.css' %}
+		{% DEFINE INCLUDED_VINNYBLOGCSS = true %}
+	{% endif %}
 	{% if CANONICAL_URL %}
 		<link rel="canonical" href="{{ CANONICAL_URL|e('html_attr') }}" />
 	{% endif %}

@@ -28,6 +28,7 @@ class ext extends \phpbb\extension\base
 	public const CACHE_KEY_CATEGORIES = '_vinny_blog_categories';
 	public const CACHE_KEY_TAGS = '_vinny_blog_tags';
 	public const CACHE_KEY_ARCHIVE = '_vinny_blog_archive';
+	public const CACHE_KEY_RECENT = '_vinny_blog_recent';
 	public const CACHE_KEY_FEED_RSS = '_vinny_blog_feed_rss';
 	public const CACHE_KEY_FEED_ATOM = '_vinny_blog_feed_atom';
 

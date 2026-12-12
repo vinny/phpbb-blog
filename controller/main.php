@@ -369,9 +369,6 @@ class main
 				'AUTHOR_FULL'		=> $comment->get_author_id() > 0 && $comment->get_author_id() !== ANONYMOUS
 					? $this->user_loader->get_username($comment->get_author_id(), 'full')
 					: $comment->get_author_name(),
-				'AVATAR'			=> $comment->get_author_id() > 0 && $comment->get_author_id() !== ANONYMOUS
-					? $this->user_loader->get_avatar($comment->get_author_id())
-					: '',
 				'DATE'				=> $this->user->format_date($comment->get_created_time()),
 				'TEXT'				=> $comment->get_text_for_display(),
 				'S_REPORTED'		=> $comment->is_reported(),
@@ -577,12 +574,13 @@ class main
 		foreach ($posts as $post)
 		{
 			$cat = isset($categories[$post->get_category_id()]) ? $categories[$post->get_category_id()] : null;
-			$reading_minutes = $this->seo_service->estimate_reading_time($post->get_content_for_display());
+			$rendered_html = $post->get_content_for_display();
+			$reading_minutes = $this->seo_service->estimate_reading_time($rendered_html);
 
 			$this->template->assign_block_vars('blog_posts', [
 				'ID'				=> $post->get_id(),
 				'TITLE'				=> $post->get_title(),
-				'EXCERPT'			=> $post->get_display_excerpt(),
+				'EXCERPT'			=> $post->get_display_excerpt(280, $rendered_html),
 				'AUTHOR_FULL'		=> $this->user_loader->get_username($post->get_author_id(), 'full'),
 				'DATE'				=> $this->user->format_date($post->get_published_time() ?: $post->get_created_time()),
 				'CATEGORY_NAME'		=> $cat ? $cat->get_name() : '',
@@ -753,8 +751,8 @@ class main
 			]);
 		}
 
-		// Recent posts
-		$recent_posts = $this->post_operator->get_posts(['published_only' => true], 5, 0);
+		// Recent posts (cached)
+		$recent_posts = $this->post_operator->get_recent_posts(5);
 		foreach ($recent_posts as $recent)
 		{
 			$this->template->assign_block_vars('blog_recent_posts', [
@@ -933,13 +931,17 @@ class main
 	}
 
 	/**
-	* Convert a relative phpBB route URL to an absolute URL for canonical/OG tags.
+	* Convert a relative phpBB route URL to an absolute, session-free URL for canonical/OG tags.
 	*
 	* @param string $url
 	* @return string
 	*/
 	protected function make_absolute_url($url)
 	{
+		$url = html_entity_decode((string) $url, ENT_QUOTES, 'UTF-8');
+		$url = preg_replace('/([?&])sid=[0-9a-f]+(&|$)/i', '$1', $url);
+		$url = rtrim((string) $url, '?&');
+
 		if (preg_match('#^https?://#i', $url))
 		{
 			return $url;

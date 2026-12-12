@@ -39,3 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 - Featured image URL field and rendering (images can be inserted directly in post content via BBCode).
+
+### Fixed
+- Prevented session IDs (`sid`) from leaking into cached RSS/Atom feeds and canonical/Open Graph URLs.
+- Eliminated N+1 post queries in the ACP comment moderation list, avoided double BBCode rendering on post listings, cached sidebar recent posts, guarded CSS inclusion, and improved dark-theme border contrast.

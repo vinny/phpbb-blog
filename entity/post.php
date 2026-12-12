@@ -300,9 +300,10 @@ class post
 	* Return explicit excerpt or auto-generated plain-text summary from content.
 	*
 	* @param int $max_length
+	* @param string|null $rendered_html Optional pre-rendered HTML to avoid double parsing
 	* @return string
 	*/
-	public function get_display_excerpt($max_length = 280)
+	public function get_display_excerpt($max_length = 280, $rendered_html = null)
 	{
 		$excerpt = $this->get_excerpt();
 		if ($excerpt !== '')
@@ -310,7 +311,8 @@ class post
 			return $excerpt;
 		}
 
-		$plain = strip_tags($this->get_content_for_display());
+		$html = ($rendered_html !== null) ? $rendered_html : $this->get_content_for_display();
+		$plain = strip_tags($html);
 		$plain = html_entity_decode($plain, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 		$plain = preg_replace('/\s+/u', ' ', trim($plain));
 

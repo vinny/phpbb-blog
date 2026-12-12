@@ -562,6 +562,46 @@ class post
 	}
 
 	/**
+	* Get latest published posts (cached for sidebar widget).
+	*
+	* @param int $limit
+	* @return post_entity[]
+	*/
+	public function get_recent_posts($limit = 5)
+	{
+		$limit = max(1, (int) $limit);
+		$rows = $this->cache->get(ext::CACHE_KEY_RECENT);
+
+		if ($rows === false)
+		{
+			$rows = [];
+			$sql = 'SELECT *
+				FROM ' . $this->posts_table . '
+				WHERE post_status = ' . ext::POST_STATUS_PUBLISHED . '
+					AND post_published <= ' . time() . '
+				ORDER BY post_published DESC, post_id DESC';
+			$result = $this->db->sql_query_limit($sql, 10);
+			while ($row = $this->db->sql_fetchrow($result))
+			{
+				$rows[] = $row;
+			}
+			$this->db->sql_freeresult($result);
+
+			$this->cache->put(ext::CACHE_KEY_RECENT, $rows, 600);
+		}
+
+		$entities = [];
+		foreach (array_slice($rows, 0, $limit) as $row)
+		{
+			/** @var post_entity $entity */
+			$entity = $this->container->get('vinny.blog.entity.post');
+			$entities[] = $entity->import($row);
+		}
+
+		return $entities;
+	}
+
+	/**
 	* Invalidate archive and feed caches after post changes.
 	*
 	* @return void
@@ -569,6 +609,7 @@ class post
 	protected function invalidate_post_caches()
 	{
 		$this->cache->destroy(ext::CACHE_KEY_ARCHIVE);
+		$this->cache->destroy(ext::CACHE_KEY_RECENT);
 		$this->cache->destroy(ext::CACHE_KEY_FEED_RSS);
 		$this->cache->destroy(ext::CACHE_KEY_FEED_ATOM);
 	}
