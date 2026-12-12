@@ -40,13 +40,24 @@
 	margin-top: 16px;
 }
 
-.vinny-blog-comment .postbody .author {
-	padding-top: 4px;
-	min-height: 24px;
+.vinny-blog-comment-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 6px;
 }
 
-.vinny-blog-comment .post-notice {
-	clear: both;
+.vinny-blog-comment-header .author {
+	clear: none;
+	margin: 0;
+	padding: 0;
+}
+
+.vinny-blog-comment-header .post-buttons {
+	float: none;
+	margin: 0;
 }
 
 .vinny-blog-comment-notice {
