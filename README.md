@@ -1,9 +1,11 @@
 # Blog for phpBB
 
+[![Tests](https://github.com/vinny/phpbb-blog/actions/workflows/tests.yml/badge.svg)](https://github.com/vinny/phpbb-blog/actions/workflows/tests.yml)
+
 Blog adds a publishing section to your phpBB board where administrators create and organize posts from the Admin Control Panel.
 
 > [!NOTE]
-> This extension is under active development (`1.0.0-dev`). Test it on a local or staging board before using it in production.
+> This extension is an alpha pre-release (`1.0.0-a1`). Test it on a local or staging board before using it in production.
 
 ## Features
 
@@ -55,6 +57,15 @@ All extension permissions appear under the **Blog** tab in the ACP permission sc
 - `u_blog_comment_noapprove` — Can comment on blog posts without approval
 - `m_blog_comment` — Can moderate blog comments
 - `a_blog` — Can manage blog settings and posts
+
+## Development
+
+To run the CSS linter locally:
+
+```bash
+npm install
+npm test
+```
 
 ## License
 

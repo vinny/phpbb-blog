@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0-a1] - 2026-12-12
+
 ### Added
 - Initial extension structure (`composer.json`, `ext.php`, Symfony DI configuration, and routing).
 - Database migrations for `blog_posts` and `blog_categories` tables, default settings, ACP modules, and default category.
@@ -35,7 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Optional **Latest blog posts** block on the board index configurable in ACP settings (`vinny_blog_index_block`, `vinny_blog_index_count`).
 - ACP settings to enable or disable related posts (`vinny_blog_related_posts`) and RSS/Atom feeds (`vinny_blog_feeds_enabled`).
 - Native AJAX `confirm_box` dialogs for frontend comment moderation actions (approve, reject, delete, dismiss report) and viewtopic-aligned comment layout.
-- PHPUnit unit test suite and GitHub Actions CI workflow (`.github/workflows/tests.yml`).
+- PHPUnit unit test suite, Stylelint CSS linting, and GitHub Actions CI/release workflows (`.github/workflows/tests.yml`, `.github/workflows/release.yml`).
 
 ### Removed
 - Featured image URL field and rendering (images can be inserted directly in post content via BBCode).
