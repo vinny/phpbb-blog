@@ -764,41 +764,59 @@ class acp
 				return;
 
 			case 'approve':
-				if (!check_link_hash($this->request->variable('hash', ''), 'acp_blog_comment_' . $comment_id))
-				{
-					trigger_error($this->language->lang('FORM_INVALID') . adm_back_link($back_url), E_USER_WARNING);
-				}
-
-				$comment = $this->comment_operator->approve_comment($comment_id, (int) $this->user->data['user_id']);
+				$comment = $this->comment_operator->get_comment($comment_id);
 				if (!$comment)
 				{
 					trigger_error($this->language->lang('ACP_BLOG_ERROR_COMMENT_NOT_FOUND') . adm_back_link($back_url), E_USER_WARNING);
 				}
 
-				$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment', [$comment_id]);
-				$post = $this->post_operator->get_post($comment->get_post_id());
-				$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_ACP_BLOG_COMMENT_APPROVED', false, [$post ? $post->get_title() : $comment->get_post_id()]);
+				if (confirm_box(true))
+				{
+					$this->comment_operator->approve_comment($comment_id, (int) $this->user->data['user_id']);
+					$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment', [$comment_id]);
+					$post = $this->post_operator->get_post($comment->get_post_id());
+					$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_ACP_BLOG_COMMENT_APPROVED', false, [$post ? $post->get_title() : $comment->get_post_id()]);
 
-				trigger_error($this->language->lang('ACP_BLOG_COMMENT_APPROVED') . adm_back_link($back_url));
+					trigger_error($this->language->lang('ACP_BLOG_COMMENT_APPROVED') . adm_back_link($back_url));
+				}
+				else
+				{
+					confirm_box(false, $this->language->lang('ACP_BLOG_CONFIRM_APPROVE_COMMENT'), build_hidden_fields([
+						'i'				=> $id,
+						'mode'			=> $mode,
+						'action'		=> 'approve',
+						'comment_id'	=> $comment_id,
+						'status'		=> $filter_status,
+					]));
+				}
 				return;
 
 			case 'reject':
-				if (!check_link_hash($this->request->variable('hash', ''), 'acp_blog_comment_' . $comment_id))
-				{
-					trigger_error($this->language->lang('FORM_INVALID') . adm_back_link($back_url), E_USER_WARNING);
-				}
-
-				$comment = $this->comment_operator->reject_comment($comment_id, (int) $this->user->data['user_id']);
+				$comment = $this->comment_operator->get_comment($comment_id);
 				if (!$comment)
 				{
 					trigger_error($this->language->lang('ACP_BLOG_ERROR_COMMENT_NOT_FOUND') . adm_back_link($back_url), E_USER_WARNING);
 				}
 
-				$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment', [$comment_id]);
-				$post = $this->post_operator->get_post($comment->get_post_id());
-				$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_ACP_BLOG_COMMENT_REJECTED', false, [$post ? $post->get_title() : $comment->get_post_id()]);
+				if (confirm_box(true))
+				{
+					$this->comment_operator->reject_comment($comment_id, (int) $this->user->data['user_id']);
+					$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment', [$comment_id]);
+					$post = $this->post_operator->get_post($comment->get_post_id());
+					$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_ACP_BLOG_COMMENT_REJECTED', false, [$post ? $post->get_title() : $comment->get_post_id()]);
 
-				trigger_error($this->language->lang('ACP_BLOG_COMMENT_REJECTED') . adm_back_link($back_url));
+					trigger_error($this->language->lang('ACP_BLOG_COMMENT_REJECTED') . adm_back_link($back_url));
+				}
+				else
+				{
+					confirm_box(false, $this->language->lang('ACP_BLOG_CONFIRM_REJECT_COMMENT'), build_hidden_fields([
+						'i'				=> $id,
+						'mode'			=> $mode,
+						'action'		=> 'reject',
+						'comment_id'	=> $comment_id,
+						'status'		=> $filter_status,
+					]));
+				}
 				return;
 
 			case 'delete':
@@ -900,8 +918,8 @@ class acp
 				'S_REPORTED'		=> $comment->is_reported(),
 				'REPORT_REASON'		=> $comment->get_report_reason(),
 				'REPORTER_FULL'		=> $reporter_full,
-				'U_APPROVE'			=> $back_url . '&amp;action=approve&amp;comment_id=' . $comment->get_id() . '&amp;hash=' . $hash,
-				'U_REJECT'			=> $back_url . '&amp;action=reject&amp;comment_id=' . $comment->get_id() . '&amp;hash=' . $hash,
+				'U_APPROVE'			=> $back_url . '&amp;action=approve&amp;comment_id=' . $comment->get_id(),
+				'U_REJECT'			=> $back_url . '&amp;action=reject&amp;comment_id=' . $comment->get_id(),
 				'U_DISMISS_REPORT'	=> $back_url . '&amp;action=dismiss_report&amp;comment_id=' . $comment->get_id() . '&amp;hash=' . $hash,
 				'U_DELETE'			=> $back_url . '&amp;action=delete&amp;comment_id=' . $comment->get_id(),
 			]);

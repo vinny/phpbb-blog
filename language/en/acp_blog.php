@@ -132,5 +132,7 @@ $lang = array_merge($lang, [
 	'ACP_BLOG_COMMENT_REPORT_DISMISSED'	=> 'The report has been dismissed.',
 	'ACP_BLOG_COMMENT_DELETED'			=> 'The comment has been deleted.',
 	'ACP_BLOG_ERROR_COMMENT_NOT_FOUND'	=> 'The requested comment could not be found.',
+	'ACP_BLOG_CONFIRM_APPROVE_COMMENT'	=> 'Are you sure you want to approve this comment?',
+	'ACP_BLOG_CONFIRM_REJECT_COMMENT'	=> 'Are you sure you want to reject this comment?',
 	'ACP_BLOG_CONFIRM_DELETE_COMMENT'	=> 'Are you sure you want to delete this comment? This action cannot be undone.',
 ]);
