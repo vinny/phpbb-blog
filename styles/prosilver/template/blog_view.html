@@ -95,17 +95,61 @@
 {% endif %}
 
 <section id="comments" class="vinny-blog-comments">
-	<h3>{{ lang('BLOG_COMMENTS') }} ({{ TOTAL_COMMENTS }})</h3>
+	<h3>{{ lang('BLOG_COMMENTS') }} (<span id="vinny-blog-total-comments">{{ TOTAL_COMMENTS }}</span>)</h3>
 
 	{% if S_COMMENT_MOD and loops.blog_pending_comments|length %}
-		<div class="rules vinny-blog-pending-box">
-			<div class="inner">
-				<strong>{{ lang('BLOG_PENDING_COMMENTS') }}</strong>
+		<div id="vinny-blog-pending-comments">
+			<div class="rules vinny-blog-pending-box">
+				<div class="inner">
+					<strong>{{ lang('BLOG_PENDING_COMMENTS') }}</strong>
+				</div>
 			</div>
-		</div>
 
-		{% for comment in loops.blog_pending_comments %}
-			<div id="comment-{{ comment.ID }}" class="post bg1 vinny-blog-comment">
+			{% for comment in loops.blog_pending_comments %}
+				<div id="comment-{{ comment.ID }}" class="post bg1 vinny-blog-comment">
+					<div class="inner">
+						<div class="postbody vinny-blog-postbody">
+							<div class="vinny-blog-comment-header">
+								<p class="author">
+									<i class="icon fa-comment-o fa-fw" aria-hidden="true"></i>
+									{{ comment.AUTHOR_FULL|raw }} &raquo; {{ comment.DATE }}
+								</p>
+
+								<ul class="post-buttons">
+									<li>
+										<a href="{{ comment.U_APPROVE }}" class="button button-icon-only" data-ajax="vinny_blog_comment_moderate" data-blog-action="approve" title="{{ lang('BLOG_APPROVE_COMMENT')|e('html_attr') }}">
+											<i class="icon fa-check fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BLOG_APPROVE_COMMENT') }}</span>
+										</a>
+									</li>
+									<li>
+										<a href="{{ comment.U_REJECT }}" class="button button-icon-only" data-ajax="vinny_blog_comment_moderate" data-blog-action="reject" title="{{ lang('BLOG_REJECT_COMMENT')|e('html_attr') }}">
+											<i class="icon fa-ban fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BLOG_REJECT_COMMENT') }}</span>
+										</a>
+									</li>
+									<li>
+										<a href="{{ comment.U_DELETE }}" class="button button-icon-only" data-ajax="vinny_blog_comment_moderate" data-blog-action="delete" title="{{ lang('DELETE')|e('html_attr') }}">
+											<i class="icon fa-times fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('DELETE') }}</span>
+										</a>
+									</li>
+								</ul>
+							</div>
+
+							<p class="post-notice unapproved">
+								<i class="icon fa-question fa-fw icon-red" aria-hidden="true"></i>
+								<strong>{{ lang('BLOG_STATUS_PENDING') }}</strong>
+							</p>
+
+							<div class="content">{{ comment.TEXT|raw }}</div>
+						</div>
+					</div>
+				</div>
+			{% endfor %}
+		</div>
+	{% endif %}
+
+	<div id="vinny-blog-approved-comments">
+		{% for comment in loops.blog_comments %}
+			<div id="comment-{{ comment.ID }}" class="post {% if loop.index is odd %}bg1{% else %}bg2{% endif %} vinny-blog-comment">
 				<div class="inner">
 					<div class="postbody vinny-blog-postbody">
 						<div class="vinny-blog-comment-header">
@@ -114,98 +158,58 @@
 								{{ comment.AUTHOR_FULL|raw }} &raquo; {{ comment.DATE }}
 							</p>
 
-							<ul class="post-buttons">
-								<li>
-									<a href="{{ comment.U_APPROVE }}" class="button button-icon-only" data-ajax="true" data-refresh="true" title="{{ lang('BLOG_APPROVE_COMMENT')|e('html_attr') }}">
-										<i class="icon fa-check fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BLOG_APPROVE_COMMENT') }}</span>
-									</a>
-								</li>
-								<li>
-									<a href="{{ comment.U_REJECT }}" class="button button-icon-only" data-ajax="true" data-refresh="true" title="{{ lang('BLOG_REJECT_COMMENT')|e('html_attr') }}">
-										<i class="icon fa-ban fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BLOG_REJECT_COMMENT') }}</span>
-									</a>
-								</li>
-								<li>
-									<a href="{{ comment.U_DELETE }}" class="button button-icon-only" data-ajax="true" data-refresh="true" title="{{ lang('DELETE')|e('html_attr') }}">
-										<i class="icon fa-times fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('DELETE') }}</span>
-									</a>
-								</li>
-							</ul>
+							{% if S_COMMENT_MOD or comment.U_REPORT %}
+								<ul class="post-buttons">
+									{% if comment.U_REPORT %}
+										<li>
+											<a href="{{ comment.U_REPORT }}" class="button button-icon-only" title="{{ lang('BLOG_REPORT_COMMENT')|e('html_attr') }}">
+												<i class="icon fa-exclamation fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BLOG_REPORT_COMMENT') }}</span>
+											</a>
+										</li>
+									{% endif %}
+									{% if S_COMMENT_MOD and comment.U_DISMISS_REPORT %}
+										<li>
+											<a href="{{ comment.U_DISMISS_REPORT }}" class="button button-icon-only" data-ajax="vinny_blog_comment_moderate" data-blog-action="dismiss_report" title="{{ lang('BLOG_DISMISS_REPORT')|e('html_attr') }}">
+												<i class="icon fa-check-circle fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BLOG_DISMISS_REPORT') }}</span>
+											</a>
+										</li>
+									{% endif %}
+									{% if S_COMMENT_MOD %}
+										<li>
+											<a href="{{ comment.U_REJECT }}" class="button button-icon-only" data-ajax="vinny_blog_comment_moderate" data-blog-action="reject" title="{{ lang('BLOG_REJECT_COMMENT')|e('html_attr') }}">
+												<i class="icon fa-ban fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BLOG_REJECT_COMMENT') }}</span>
+											</a>
+										</li>
+										<li>
+											<a href="{{ comment.U_DELETE }}" class="button button-icon-only" data-ajax="vinny_blog_comment_moderate" data-blog-action="delete" title="{{ lang('DELETE')|e('html_attr') }}">
+												<i class="icon fa-times fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('DELETE') }}</span>
+											</a>
+										</li>
+									{% endif %}
+								</ul>
+							{% endif %}
 						</div>
 
-						<p class="post-notice unapproved">
-							<i class="icon fa-question fa-fw icon-red" aria-hidden="true"></i>
-							<strong>{{ lang('BLOG_STATUS_PENDING') }}</strong>
-						</p>
+						{% if comment.S_REPORTED and S_COMMENT_MOD %}
+							<p class="post-notice reported">
+								<i class="icon fa-exclamation fa-fw icon-red" aria-hidden="true"></i>
+								<strong>{{ lang('BLOG_COMMENT_REPORTED_NOTICE') }}</strong>
+								{% if comment.REPORT_REASON %} &mdash; {{ comment.REPORT_REASON }}{% endif %}
+							</p>
+						{% endif %}
 
 						<div class="content">{{ comment.TEXT|raw }}</div>
 					</div>
 				</div>
 			</div>
-		{% endfor %}
-	{% endif %}
-
-	{% for comment in loops.blog_comments %}
-		<div id="comment-{{ comment.ID }}" class="post {% if loop.index is odd %}bg1{% else %}bg2{% endif %} vinny-blog-comment">
-			<div class="inner">
-				<div class="postbody vinny-blog-postbody">
-					<div class="vinny-blog-comment-header">
-						<p class="author">
-							<i class="icon fa-comment-o fa-fw" aria-hidden="true"></i>
-							{{ comment.AUTHOR_FULL|raw }} &raquo; {{ comment.DATE }}
-						</p>
-
-						{% if S_COMMENT_MOD or comment.U_REPORT %}
-							<ul class="post-buttons">
-								{% if comment.U_REPORT %}
-									<li>
-										<a href="{{ comment.U_REPORT }}" class="button button-icon-only" title="{{ lang('BLOG_REPORT_COMMENT')|e('html_attr') }}">
-											<i class="icon fa-exclamation fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BLOG_REPORT_COMMENT') }}</span>
-										</a>
-									</li>
-								{% endif %}
-								{% if S_COMMENT_MOD and comment.U_DISMISS_REPORT %}
-									<li>
-										<a href="{{ comment.U_DISMISS_REPORT }}" class="button button-icon-only" data-ajax="true" data-refresh="true" title="{{ lang('BLOG_DISMISS_REPORT')|e('html_attr') }}">
-											<i class="icon fa-check-circle fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BLOG_DISMISS_REPORT') }}</span>
-										</a>
-									</li>
-								{% endif %}
-								{% if S_COMMENT_MOD %}
-									<li>
-										<a href="{{ comment.U_REJECT }}" class="button button-icon-only" data-ajax="true" data-refresh="true" title="{{ lang('BLOG_REJECT_COMMENT')|e('html_attr') }}">
-											<i class="icon fa-ban fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BLOG_REJECT_COMMENT') }}</span>
-										</a>
-									</li>
-									<li>
-										<a href="{{ comment.U_DELETE }}" class="button button-icon-only" data-ajax="true" data-refresh="true" title="{{ lang('DELETE')|e('html_attr') }}">
-											<i class="icon fa-times fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('DELETE') }}</span>
-										</a>
-									</li>
-								{% endif %}
-							</ul>
-						{% endif %}
-					</div>
-
-					{% if comment.S_REPORTED and S_COMMENT_MOD %}
-						<p class="post-notice reported">
-							<i class="icon fa-exclamation fa-fw icon-red" aria-hidden="true"></i>
-							<strong>{{ lang('BLOG_COMMENT_REPORTED_NOTICE') }}</strong>
-							{% if comment.REPORT_REASON %} &mdash; {{ comment.REPORT_REASON }}{% endif %}
-						</p>
-					{% endif %}
-
-					<div class="content">{{ comment.TEXT|raw }}</div>
+		{% else %}
+			<div class="panel vinny-blog-no-comments">
+				<div class="inner">
+					<p>{{ lang('BLOG_NO_COMMENTS') }}</p>
 				</div>
 			</div>
-		</div>
-	{% else %}
-		<div class="panel">
-			<div class="inner">
-				<p>{{ lang('BLOG_NO_COMMENTS') }}</p>
-			</div>
-		</div>
-	{% endfor %}
+		{% endfor %}
+	</div>
 
 	{% if loops.pagination|length %}
 		<div class="action-bar bar-bottom">
@@ -252,5 +256,9 @@
 
 	{% INCLUDE '@vinny_blog/blog_sidebar.html' %}
 </div>
+
+{% if S_COMMENT_MOD %}
+	{% INCLUDEJS '@vinny_blog/blog_ajax.js' %}
+{% endif %}
 
 {% INCLUDE 'overall_footer.html' %}
