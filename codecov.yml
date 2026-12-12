@@ -1,0 +1,7 @@
+ignore:
+  - "adm/**"
+  - "config/**"
+  - "language/**"
+  - "migrations/**"
+  - "styles/**"
+  - "tests/**"
