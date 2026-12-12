@@ -300,18 +300,10 @@ class comment
 
 			if ($this->request->is_ajax())
 			{
-				$approved_total = $this->comment_operator->count_comments([
-					'post_id'	=> $comment->get_post_id(),
-					'status'	=> ext::COMMENT_STATUS_APPROVED,
-				]);
-
 				return new JsonResponse([
-					'success'			=> true,
-					'action'			=> $action,
-					'comment_id'		=> $comment_id,
-					'total_comments'	=> $this->language->lang('BLOG_TOTAL_COMMENTS', $approved_total),
-					'MESSAGE_TITLE'		=> $this->language->lang('INFORMATION'),
-					'MESSAGE_TEXT'		=> $this->language->lang($ajax_key),
+					'visible'		=> ($action === 'approve' || $action === 'dismiss_report'),
+					'MESSAGE_TITLE'	=> $this->language->lang('INFORMATION'),
+					'MESSAGE_TEXT'	=> $this->language->lang($ajax_key),
 				]);
 			}
 

@@ -117,24 +117,24 @@
 
 								<ul class="post-buttons">
 									<li>
-										<a href="{{ comment.U_APPROVE }}" class="button button-icon-only" data-ajax="vinny_blog_comment_moderate" data-blog-action="approve" title="{{ lang('BLOG_APPROVE_COMMENT')|e('html_attr') }}">
+										<a href="{{ comment.U_APPROVE }}" class="button button-icon-only" data-ajax="post_visibility" title="{{ lang('BLOG_APPROVE_COMMENT')|e('html_attr') }}">
 											<i class="icon fa-check fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BLOG_APPROVE_COMMENT') }}</span>
 										</a>
 									</li>
 									<li>
-										<a href="{{ comment.U_REJECT }}" class="button button-icon-only" data-ajax="vinny_blog_comment_moderate" data-blog-action="reject" title="{{ lang('BLOG_REJECT_COMMENT')|e('html_attr') }}">
+										<a href="{{ comment.U_REJECT }}" class="button button-icon-only" data-ajax="post_visibility" title="{{ lang('BLOG_REJECT_COMMENT')|e('html_attr') }}">
 											<i class="icon fa-ban fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BLOG_REJECT_COMMENT') }}</span>
 										</a>
 									</li>
 									<li>
-										<a href="{{ comment.U_DELETE }}" class="button button-icon-only" data-ajax="vinny_blog_comment_moderate" data-blog-action="delete" title="{{ lang('DELETE')|e('html_attr') }}">
+										<a href="{{ comment.U_DELETE }}" class="button button-icon-only" data-ajax="post_visibility" title="{{ lang('DELETE')|e('html_attr') }}">
 											<i class="icon fa-times fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('DELETE') }}</span>
 										</a>
 									</li>
 								</ul>
 							</div>
 
-							<p class="post-notice unapproved">
+							<p class="post-notice unapproved post_deleted_msg">
 								<i class="icon fa-question fa-fw icon-red" aria-hidden="true"></i>
 								<strong>{{ lang('BLOG_STATUS_PENDING') }}</strong>
 							</p>
@@ -169,19 +169,19 @@
 									{% endif %}
 									{% if S_COMMENT_MOD and comment.U_DISMISS_REPORT %}
 										<li>
-											<a href="{{ comment.U_DISMISS_REPORT }}" class="button button-icon-only" data-ajax="vinny_blog_comment_moderate" data-blog-action="dismiss_report" title="{{ lang('BLOG_DISMISS_REPORT')|e('html_attr') }}">
+											<a href="{{ comment.U_DISMISS_REPORT }}" class="button button-icon-only" data-ajax="post_visibility" title="{{ lang('BLOG_DISMISS_REPORT')|e('html_attr') }}">
 												<i class="icon fa-check-circle fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BLOG_DISMISS_REPORT') }}</span>
 											</a>
 										</li>
 									{% endif %}
 									{% if S_COMMENT_MOD %}
 										<li>
-											<a href="{{ comment.U_REJECT }}" class="button button-icon-only" data-ajax="vinny_blog_comment_moderate" data-blog-action="reject" title="{{ lang('BLOG_REJECT_COMMENT')|e('html_attr') }}">
+											<a href="{{ comment.U_REJECT }}" class="button button-icon-only" data-ajax="post_visibility" title="{{ lang('BLOG_REJECT_COMMENT')|e('html_attr') }}">
 												<i class="icon fa-ban fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BLOG_REJECT_COMMENT') }}</span>
 											</a>
 										</li>
 										<li>
-											<a href="{{ comment.U_DELETE }}" class="button button-icon-only" data-ajax="vinny_blog_comment_moderate" data-blog-action="delete" title="{{ lang('DELETE')|e('html_attr') }}">
+											<a href="{{ comment.U_DELETE }}" class="button button-icon-only" data-ajax="post_visibility" title="{{ lang('DELETE')|e('html_attr') }}">
 												<i class="icon fa-times fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('DELETE') }}</span>
 											</a>
 										</li>
@@ -191,7 +191,7 @@
 						</div>
 
 						{% if comment.S_REPORTED and S_COMMENT_MOD %}
-							<p class="post-notice reported">
+							<p class="post-notice reported post_deleted_msg">
 								<i class="icon fa-exclamation fa-fw icon-red" aria-hidden="true"></i>
 								<strong>{{ lang('BLOG_COMMENT_REPORTED_NOTICE') }}</strong>
 								{% if comment.REPORT_REASON %} &mdash; {{ comment.REPORT_REASON }}{% endif %}
@@ -256,9 +256,5 @@
 
 	{% INCLUDE '@vinny_blog/blog_sidebar.html' %}
 </div>
-
-{% if S_COMMENT_MOD %}
-	{% INCLUDEJS '@vinny_blog/blog_ajax.js' %}
-{% endif %}
 
 {% INCLUDE 'overall_footer.html' %}

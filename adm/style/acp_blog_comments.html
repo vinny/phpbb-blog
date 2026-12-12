@@ -71,7 +71,7 @@
 						<a href="{{ comment.U_REJECT }}">{{ lang('ACP_BLOG_REJECT') }}</a>
 					{% endif %}
 					&bull;
-					<a href="{{ comment.U_DELETE }}">{{ lang('DELETE') }}</a>
+					<a href="{{ comment.U_DELETE }}" data-ajax="row_delete">{{ lang('DELETE') }}</a>
 				</td>
 			</tr>
 		{% else %}
