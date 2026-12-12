@@ -46,7 +46,6 @@ class seo_test extends \phpbb_test_case
 	{
 		$post = $this->getMockBuilder(post::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['get_title', 'get_meta_title', 'get_meta_description', 'get_display_excerpt', 'get_published_time', 'get_created_time', 'get_updated_time'])
 			->getMock();
 
 		$post->method('get_title')->willReturn('Test Article');
@@ -70,7 +69,7 @@ class seo_test extends \phpbb_test_case
 		$this->assertSame('https://example.com/blog/test-article', $meta['CANONICAL_URL']);
 
 		$schema = json_decode($meta['SCHEMA_JSON_LD'], true);
-		$this->assertIsArray($schema);
+		$this->assertTrue(is_array($schema));
 		$this->assertSame('Article', $schema['@type']);
 		$this->assertSame('Test Article', $schema['headline']);
 		$this->assertSame('Vinny', $schema['author']['name']);

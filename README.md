@@ -30,8 +30,8 @@ Blog adds a publishing section to your phpBB board where administrators create a
 
 ## Installation
 
-1. Download or clone the repository.
-2. Copy the files into your phpBB installation under `ext/vinny/blog/`:
+1. Download the [latest release](https://github.com/vinny/phpbb-blog/releases) and extract the archive.
+2. Upload the `vinny/blog` directory into your phpBB installation under `ext/vinny/blog/`:
    ```text
    phpBB/ext/vinny/blog/
    ```
