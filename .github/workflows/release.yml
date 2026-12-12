@@ -86,6 +86,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git tag -a "v${VERSION}" -m "v${VERSION}"
           git push origin "v${VERSION}"
+          sleep 3
 
           RELEASE_ARGS=(
             "v${VERSION}"
