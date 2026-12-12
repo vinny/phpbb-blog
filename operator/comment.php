@@ -359,7 +359,7 @@ class comment
 			$where[] = 'post_id = ' . (int) $filters['post_id'];
 		}
 
-		if (isset($filters['status']) && $filters['status'] !== '' && $filters['status'] !== null)
+		if (isset($filters['status']) && $filters['status'] !== '')
 		{
 			$where[] = 'comment_status = ' . (int) $filters['status'];
 		}

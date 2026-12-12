@@ -228,6 +228,6 @@ class main_listener implements EventSubscriberInterface
 			]);
 		}
 
-		$this->template->assign_var('S_VINNY_BLOG_INDEX_BLOCK', true);
+		$this->template->assign_vars(['S_VINNY_BLOG_INDEX_BLOCK' => true]);
 	}
 }

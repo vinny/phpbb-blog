@@ -397,7 +397,8 @@ class acp
 			if ($preview && empty($errors))
 			{
 				$preview_text = $form_content;
-				$uid = $bitfield = $options = '';
+				$uid = $bitfield = '';
+				$options = 0;
 				generate_text_for_storage($preview_text, $uid, $bitfield, $options, $form_allow_bbcode, $form_allow_urls, $form_allow_smilies);
 				$preview_content = generate_text_for_display($preview_text, $uid, $bitfield, $options);
 			}

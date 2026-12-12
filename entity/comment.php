@@ -209,7 +209,8 @@ class comment
 	public function set_text($text, $allow_bbcode = true, $allow_urls = true, $allow_smilies = true)
 	{
 		$parsed = (string) $text;
-		$uid = $bitfield = $options = '';
+		$uid = $bitfield = '';
+		$options = 0;
 
 		generate_text_for_storage($parsed, $uid, $bitfield, $options, $allow_bbcode, $allow_urls, $allow_smilies);
 

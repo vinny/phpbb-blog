@@ -39,3 +39,44 @@ jobs:
         run: npm ci
       - name: Run CSS Linter
         run: npm test
+
+  static-analysis:
+    name: PHPStan & Twigcs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout phpBB
+        uses: actions/checkout@v4
+        with:
+          repository: phpbb/phpbb
+          ref: 3.3.x
+          fetch-depth: 1
+          path: phpBB3
+
+      - name: Checkout extension
+        uses: actions/checkout@v4
+        with:
+          path: phpBB3/phpBB/ext/vinny/blog
+
+      - name: Setup PHP with PHPStan
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: phpstan, composer:v2
+          coverage: none
+
+      - name: Install phpBB dependencies for PHPStan
+        working-directory: phpBB3/phpBB
+        run: composer install --no-dev --no-interaction --no-progress --prefer-dist
+
+      - name: Run PHPStan
+        working-directory: phpBB3/phpBB/ext/vinny/blog
+        run: phpstan analyse -c phpstan.neon.dist --no-progress --memory-limit=1G
+
+      - name: Install Twigcs
+        run: composer global require friendsoftwig/twigcs --no-interaction --no-progress
+
+      - name: Run Twigcs
+        working-directory: phpBB3/phpBB/ext/vinny/blog
+        run: |
+          export PATH="$(composer global config bin-dir --absolute):$PATH"
+          twigcs styles adm/style

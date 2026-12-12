@@ -1,0 +1,16 @@
+parameters:
+	level: 5
+	paths:
+		- acp
+		- controller
+		- entity
+		- event
+		- migrations
+		- notification
+		- operator
+		- service
+		- ext.php
+	scanDirectories:
+		- ../../../phpbb
+		- ../../../includes
+		- ../../../vendor/symfony

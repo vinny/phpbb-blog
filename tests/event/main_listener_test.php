@@ -187,7 +187,7 @@ class main_listener_test extends \phpbb_test_case
 		$this->helper->method('route')->willReturn('/blog/latest-post');
 
 		$this->template->expects($this->once())->method('assign_block_vars');
-		$this->template->expects($this->once())->method('assign_var')->with('S_VINNY_BLOG_INDEX_BLOCK', true);
+		$this->template->expects($this->once())->method('assign_vars')->with(['S_VINNY_BLOG_INDEX_BLOCK' => true]);
 
 		$this->listener->display_index_latest_posts();
 	}

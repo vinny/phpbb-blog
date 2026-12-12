@@ -422,7 +422,8 @@ class main
 				if (trim($comment_draft) !== '')
 				{
 					$preview_text = $comment_draft;
-					$uid = $bitfield = $options = '';
+					$uid = $bitfield = '';
+					$options = 0;
 					generate_text_for_storage($preview_text, $uid, $bitfield, $options, true, true, true);
 					$comment_preview = generate_text_for_display($preview_text, $uid, $bitfield, $options);
 				}

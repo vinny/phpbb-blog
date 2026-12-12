@@ -243,7 +243,8 @@ class post
 	public function set_content($content, $allow_bbcode = true, $allow_urls = true, $allow_smilies = true)
 	{
 		$text = (string) $content;
-		$uid = $bitfield = $options = '';
+		$uid = $bitfield = '';
+		$options = 0;
 
 		generate_text_for_storage($text, $uid, $bitfield, $options, $allow_bbcode, $allow_urls, $allow_smilies);
 
