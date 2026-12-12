@@ -79,4 +79,4 @@ jobs:
         working-directory: phpBB3/phpBB/ext/vinny/blog
         run: |
           export PATH="$(composer global config bin-dir --absolute):$PATH"
-          twigcs styles adm/style
+          twigcs --config=.twig_cs.dist

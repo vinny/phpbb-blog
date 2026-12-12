@@ -1,0 +1,14 @@
+<?php
+
+declare(strict_types=1);
+
+use FriendsOfTwig\Twigcs\Config\Config;
+use FriendsOfTwig\Twigcs\Finder\TemplateFinder;
+
+$finder = TemplateFinder::create()
+	->name('*.html')
+	->in([__DIR__ . '/styles', __DIR__ . '/adm/style']);
+
+return Config::create()
+	->setFinder($finder)
+	->setSeverity('error');
