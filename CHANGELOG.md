@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Post comment subscriptions (`m7_subscriptions_schema`, `operator\subscription`, AJAX `toggle_link` in the footer navbar on post pages, and notification checkbox in the comment form).
+- Native phpBB notification type (`blog_comment_reply`) alerting subscribed users when approved comments are posted, with automatic cleanup when comments, posts, or users are deleted.
+- PHPStan (level 5) and Twigcs checks in GitHub Actions (`.github/workflows/tests.yml`, `phpstan.neon.dist`, `.twig_cs.dist`), plus expanded unit and functional test suites with Codecov reporting.
+
+### Changed
+- Initial data migration (`m2_initial_data`) now leaves `vinny_blog_title` empty so it falls back to the `BLOG` language string until customized in the ACP, and creates the default category from the `BLOG_DEFAULT_CATEGORY` language string.
+- Updated user-facing schema columns to `VCHAR_UNI` and `MTEXT_UNI` for Unicode compatibility across MySQL, PostgreSQL, SQL Server, and Oracle.
+- Matched the comment report form’s Cancel button to Prosilver’s `report_body.html` layout and removed the redundant icon before comment authors.
+
+### Fixed
+- Added `utf8_encode_ucr()` encoding and server-side length validation for blog settings, post/category fields, tags, SEO metadata, and report reasons to prevent SQL errors with emojis or long encoded text.
+- Validated `generate_text_for_storage()` warnings before saving or previewing posts and comments so unparsed text is never stored or rendered raw.
+- Fixed `GROUP BY` compatibility in `operator\tag::get_related_post_ids()` for PostgreSQL and SQL Server, and grouped tag count lookups in `sync_tag_counts()`.
+- Removed orphaned comment notifications when deleting a post, enforced 32-bit `TIMESTAMP` bounds on scheduled publish dates, validated submitted category IDs, eliminated double-escaping in RSS/Atom feeds and SEO/Open Graph/JSON-LD output, and updated nullable parameters for PHP 8.4 compatibility.
+
 ## [1.0.0-a1] - 2026-12-12
 
 ### Added

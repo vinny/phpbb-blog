@@ -55,8 +55,9 @@ class ext extends \phpbb\extension\base
 	{
 		if ($old_state === false)
 		{
-			$this->container->get('notification_manager')
-				->enable_notifications('vinny.blog.notification.type.blog_comment');
+			$notification_manager = $this->container->get('notification_manager');
+			$notification_manager->enable_notifications('vinny.blog.notification.type.blog_comment');
+			$notification_manager->enable_notifications('vinny.blog.notification.type.blog_comment_reply');
 
 			return 'notification';
 		}
@@ -74,8 +75,9 @@ class ext extends \phpbb\extension\base
 	{
 		if ($old_state === false)
 		{
-			$this->container->get('notification_manager')
-				->disable_notifications('vinny.blog.notification.type.blog_comment');
+			$notification_manager = $this->container->get('notification_manager');
+			$notification_manager->disable_notifications('vinny.blog.notification.type.blog_comment');
+			$notification_manager->disable_notifications('vinny.blog.notification.type.blog_comment_reply');
 
 			return 'notification';
 		}
@@ -93,8 +95,9 @@ class ext extends \phpbb\extension\base
 	{
 		if ($old_state === false)
 		{
-			$this->container->get('notification_manager')
-				->purge_notifications('vinny.blog.notification.type.blog_comment');
+			$notification_manager = $this->container->get('notification_manager');
+			$notification_manager->purge_notifications('vinny.blog.notification.type.blog_comment');
+			$notification_manager->purge_notifications('vinny.blog.notification.type.blog_comment_reply');
 
 			return 'notification';
 		}

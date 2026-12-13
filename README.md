@@ -20,7 +20,7 @@ Blog adds a publishing section to your phpBB board where administrators create a
 - **Reading time and view counts:** Displays estimated reading time and tracks post views with cache-based deduplication while ignoring bots.
 - **Feeds and archives:** Provides cached RSS 2.0 (`/blog/feed`) and Atom 1.0 (`/blog/feed/atom`) feeds, plus a clickable daily archive calendar and monthly/yearly archives (`/blog/archive/{year}/{month}/{day}`).
 - **Moderated comments:** Registered users can comment using the BBCode toolbar with live preview, flood protection, comment reporting, optional global approval, per-post comment toggles and locks, inline moderation, and an ACP moderation queue.
-- **Moderation notifications:** Native phpBB notifications alert moderators and administrators when new comments wait for approval.
+- **Post subscriptions and notifications:** Registered users can subscribe to a post via the AJAX footer navbar link or the comment form checkbox to receive native phpBB notifications for new comments, while moderators and administrators are notified when comments wait for approval.
 - **phpBB text formatting:** Write posts and comments using BBCode, smilies, and automatic links, with optional custom excerpts.
 - **Prosilver frontend:** Two-column layout with a reusable sidebar, pagination, previous/next post navigation, breadcrumbs, and an optional latest posts block on the board index.
 - **Navigation and Who is Online:** Adds a link to the board navigation bar and shows when users are viewing the blog.
@@ -48,7 +48,7 @@ After enabling the extension, open **Extensions** > **Blog** in the Admin Contro
 - **Settings:** Enable or disable the blog, change the title and description, set posts per page, and configure comment options.
 - **Manage posts:** Add, edit, or remove blog posts.
 - **Manage categories:** Create, reorder, or remove post categories.
-- **Moderate comments:** Filter comments by status (pending, approved, rejected, or all) and approve, reject, or delete them.
+- **Moderate comments:** Filter comments by status (pending, reported, approved, rejected, or all) and approve, reject, dismiss reports, or delete them.
 
 ## Permissions
 

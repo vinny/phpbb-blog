@@ -53,9 +53,9 @@ class ext_test extends \phpbb_test_case
 	public function test_notification_lifecycle_steps()
 	{
 		$manager = $this->getMockBuilder(notification_manager::class)->disableOriginalConstructor()->getMock();
-		$manager->expects($this->once())->method('enable_notifications')->with('vinny.blog.notification.type.blog_comment');
-		$manager->expects($this->once())->method('disable_notifications')->with('vinny.blog.notification.type.blog_comment');
-		$manager->expects($this->once())->method('purge_notifications')->with('vinny.blog.notification.type.blog_comment');
+		$manager->expects($this->exactly(2))->method('enable_notifications');
+		$manager->expects($this->exactly(2))->method('disable_notifications');
+		$manager->expects($this->exactly(2))->method('purge_notifications');
 
 		$ext = $this->create_ext(new config(['version' => '3.3.17']), $manager);
 

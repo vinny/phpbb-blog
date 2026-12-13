@@ -31,6 +31,9 @@ class post
 	/** @var array */
 	protected $data = [];
 
+	/** @var array */
+	protected $parse_warnings = [];
+
 	/**
 	* Constructor
 	*
@@ -246,14 +249,27 @@ class post
 		$uid = $bitfield = '';
 		$options = 0;
 
-		generate_text_for_storage($text, $uid, $bitfield, $options, $allow_bbcode, $allow_urls, $allow_smilies);
+		$this->parse_warnings = generate_text_for_storage($text, $uid, $bitfield, $options, $allow_bbcode, $allow_urls, $allow_smilies);
 
-		$this->data['post_content'] = $text;
-		$this->data['bbcode_uid'] = $uid;
-		$this->data['bbcode_bitfield'] = $bitfield;
-		$this->data['bbcode_options'] = (int) $options;
+		if (empty($this->parse_warnings))
+		{
+			$this->data['post_content'] = $text;
+			$this->data['bbcode_uid'] = $uid;
+			$this->data['bbcode_bitfield'] = $bitfield;
+			$this->data['bbcode_options'] = (int) $options;
+		}
 
 		return $this;
+	}
+
+	/**
+	* Return any warnings returned by generate_text_for_storage().
+	*
+	* @return array
+	*/
+	public function get_parse_warnings()
+	{
+		return $this->parse_warnings;
 	}
 
 	/**

@@ -46,10 +46,14 @@ class seo
 	*/
 	public function build_post_meta(post $post, $canonical_url, $author_name, $site_name, $category_name = '')
 	{
-		$title = $post->get_meta_title() !== '' ? $post->get_meta_title() : $post->get_title();
-		$description = $post->get_meta_description() !== ''
+		$title = $this->decode_text($post->get_meta_title() !== '' ? $post->get_meta_title() : $post->get_title());
+		$description = $this->decode_text($post->get_meta_description() !== ''
 			? $post->get_meta_description()
-			: $post->get_display_excerpt(160);
+			: $post->get_display_excerpt(160));
+		$headline = $this->decode_text($post->get_title());
+		$author_plain = $this->decode_text($author_name);
+		$site_plain = $this->decode_text($site_name);
+		$category_plain = $this->decode_text($category_name);
 
 		$published_ts = $post->get_published_time() ?: $post->get_created_time();
 		$updated_ts = $post->get_updated_time() ?: $published_ts;
@@ -57,7 +61,7 @@ class seo
 		$schema = [
 			'@context'			=> 'https://schema.org',
 			'@type'				=> 'Article',
-			'headline'			=> $post->get_title(),
+			'headline'			=> $headline,
 			'description'		=> $description,
 			'mainEntityOfPage'	=> [
 				'@type'	=> 'WebPage',
@@ -65,19 +69,19 @@ class seo
 			],
 			'author'			=> [
 				'@type'	=> 'Person',
-				'name'	=> $author_name,
+				'name'	=> $author_plain,
 			],
 			'publisher'			=> [
 				'@type'	=> 'Organization',
-				'name'	=> $site_name,
+				'name'	=> $site_plain,
 			],
 			'datePublished'		=> gmdate('c', $published_ts),
 			'dateModified'		=> gmdate('c', $updated_ts),
 		];
 
-		if ($category_name !== '')
+		if ($category_plain !== '')
 		{
-			$schema['articleSection'] = $category_name;
+			$schema['articleSection'] = $category_plain;
 		}
 
 		return [
@@ -88,7 +92,7 @@ class seo
 			'OG_TITLE'			=> $title,
 			'OG_DESCRIPTION'	=> $description,
 			'OG_URL'			=> $canonical_url,
-			'OG_SITE_NAME'		=> $site_name,
+			'OG_SITE_NAME'		=> $site_plain,
 			'SCHEMA_JSON_LD'	=> json_encode(
 				$schema,
 				JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
@@ -107,16 +111,31 @@ class seo
 	*/
 	public function build_index_meta($title, $description, $canonical_url, $site_name)
 	{
+		$title_plain = $this->decode_text($title);
+		$description_plain = $this->decode_text($description);
+		$site_plain = $this->decode_text($site_name);
+
 		return [
-			'META_TITLE'		=> $title,
-			'META_DESCRIPTION'	=> $description,
+			'META_TITLE'		=> $title_plain,
+			'META_DESCRIPTION'	=> $description_plain,
 			'CANONICAL_URL'		=> $canonical_url,
 			'OG_TYPE'			=> 'website',
-			'OG_TITLE'			=> $title,
-			'OG_DESCRIPTION'	=> $description,
+			'OG_TITLE'			=> $title_plain,
+			'OG_DESCRIPTION'	=> $description_plain,
 			'OG_URL'			=> $canonical_url,
-			'OG_SITE_NAME'		=> $site_name,
+			'OG_SITE_NAME'		=> $site_plain,
 			'SCHEMA_JSON_LD'	=> '',
 		];
+	}
+
+	/**
+	* Decode stored HTML entities once for plain-text metadata contexts.
+	*
+	* @param string $value
+	* @return string
+	*/
+	protected function decode_text($value)
+	{
+		return html_entity_decode((string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 	}
 }

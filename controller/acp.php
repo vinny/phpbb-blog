@@ -26,6 +26,7 @@ use vinny\blog\ext;
 use vinny\blog\operator\category as category_operator;
 use vinny\blog\operator\comment as comment_operator;
 use vinny\blog\operator\post as post_operator;
+use vinny\blog\operator\subscription as subscription_operator;
 use vinny\blog\operator\tag as tag_operator;
 
 /**
@@ -75,6 +76,9 @@ class acp
 	/** @var tag_operator */
 	protected $tag_operator;
 
+	/** @var subscription_operator */
+	protected $subscription_operator;
+
 	/** @var string */
 	protected $root_path;
 
@@ -101,6 +105,7 @@ class acp
 	* @param category_operator $category_operator
 	* @param comment_operator $comment_operator
 	* @param tag_operator $tag_operator
+	* @param subscription_operator $subscription_operator
 	* @param string $root_path
 	* @param string $php_ext
 	*/
@@ -119,6 +124,7 @@ class acp
 		category_operator $category_operator,
 		comment_operator $comment_operator,
 		tag_operator $tag_operator,
+		subscription_operator $subscription_operator,
 		$root_path,
 		$php_ext
 	)
@@ -137,6 +143,7 @@ class acp
 		$this->category_operator = $category_operator;
 		$this->comment_operator = $comment_operator;
 		$this->tag_operator = $tag_operator;
+		$this->subscription_operator = $subscription_operator;
 		$this->root_path = $root_path;
 		$this->php_ext = $php_ext;
 	}
@@ -171,14 +178,20 @@ class acp
 				$errors[] = $this->language->lang('FORM_INVALID');
 			}
 
-			$blog_title = trim($this->request->variable('vinny_blog_title', '', true));
+			$blog_title = utf8_encode_ucr(trim($this->request->variable('vinny_blog_title', '', true)));
+			$blog_description = utf8_encode_ucr(trim($this->request->variable('vinny_blog_description', '', true)));
 			$posts_per_page = $this->request->variable('vinny_blog_posts_per_page', 10);
 			$comments_per_page = $this->request->variable('vinny_blog_comments_per_page', 20);
 			$index_count = $this->request->variable('vinny_blog_index_count', 3);
 
-			if ($blog_title === '')
+			if (utf8_strlen($blog_title) > 255)
 			{
-				$errors[] = $this->language->lang('ACP_BLOG_ERROR_TITLE_EMPTY');
+				$errors[] = $this->language->lang('ACP_BLOG_ERROR_TITLE_TOO_LONG');
+			}
+
+			if (utf8_strlen($blog_description) > 255)
+			{
+				$errors[] = $this->language->lang('ACP_BLOG_ERROR_DESCRIPTION_TOO_LONG');
 			}
 
 			if ($posts_per_page < 1 || $posts_per_page > 100)
@@ -200,7 +213,7 @@ class acp
 			{
 				$this->config->set('vinny_blog_enabled', $this->request->variable('vinny_blog_enabled', 0));
 				$this->config->set('vinny_blog_title', $blog_title);
-				$this->config->set('vinny_blog_description', trim($this->request->variable('vinny_blog_description', '', true)));
+				$this->config->set('vinny_blog_description', $blog_description);
 				$this->config->set('vinny_blog_posts_per_page', $posts_per_page);
 				$this->config->set('vinny_blog_comments_per_page', $comments_per_page);
 				$this->config->set('vinny_blog_comments_enabled', $this->request->variable('vinny_blog_comments_enabled', 0));
@@ -399,19 +412,51 @@ class acp
 				$preview_text = $form_content;
 				$uid = $bitfield = '';
 				$options = 0;
-				generate_text_for_storage($preview_text, $uid, $bitfield, $options, $form_allow_bbcode, $form_allow_urls, $form_allow_smilies);
-				$preview_content = generate_text_for_display($preview_text, $uid, $bitfield, $options);
+				$preview_warnings = generate_text_for_storage($preview_text, $uid, $bitfield, $options, $form_allow_bbcode, $form_allow_urls, $form_allow_smilies);
+				if (!empty($preview_warnings))
+				{
+					$errors = array_merge($errors, $preview_warnings);
+				}
+				else
+				{
+					$preview_content = generate_text_for_display($preview_text, $uid, $bitfield, $options);
+				}
 			}
 			else if ($submit)
 			{
+				$encoded_title = utf8_encode_ucr($form_title);
+				$encoded_excerpt = utf8_encode_ucr($form_excerpt);
+				$encoded_meta_title = utf8_encode_ucr($form_meta_title);
+				$encoded_meta_description = utf8_encode_ucr($form_meta_description);
+
 				if ($form_title === '')
 				{
 					$errors[] = $this->language->lang('ACP_BLOG_ERROR_POST_TITLE_EMPTY');
+				}
+				else if (utf8_strlen($encoded_title) > 255)
+				{
+					$errors[] = $this->language->lang('ACP_BLOG_ERROR_POST_TITLE_TOO_LONG');
+				}
+
+				if (utf8_strlen($encoded_meta_title) > 255)
+				{
+					$errors[] = $this->language->lang('ACP_BLOG_ERROR_META_TITLE_TOO_LONG');
+				}
+
+				if (utf8_strlen($encoded_meta_description) > 255)
+				{
+					$errors[] = $this->language->lang('ACP_BLOG_ERROR_META_DESC_TOO_LONG');
 				}
 
 				if (trim($form_content) === '')
 				{
 					$errors[] = $this->language->lang('ACP_BLOG_ERROR_POST_CONTENT_EMPTY');
+				}
+
+				$categories_map = $this->category_operator->get_categories();
+				if ($form_category_id > 0 && !isset($categories_map[$form_category_id]))
+				{
+					$errors[] = $this->language->lang('ACP_BLOG_ERROR_CATEGORY_NOT_FOUND');
 				}
 
 				$published_timestamp = 0;
@@ -425,18 +470,31 @@ class acp
 					else
 					{
 						$published_timestamp = $parsed_dt->getTimestamp();
+						if ($published_timestamp <= 0 || $published_timestamp > 2147483647)
+						{
+							$errors[] = $this->language->lang('ACP_BLOG_ERROR_PUBLISH_DATE');
+						}
 					}
 				}
 
 				if (empty($errors))
 				{
-					$post->set_title($form_title)
+					$post->set_content($form_content, $form_allow_bbcode, $form_allow_urls, $form_allow_smilies);
+					$parse_warnings = $post->get_parse_warnings();
+					if (!empty($parse_warnings))
+					{
+						$errors = array_merge($errors, $parse_warnings);
+					}
+				}
+
+				if (empty($errors))
+				{
+					$post->set_title($encoded_title)
 						->set_slug($form_slug)
 						->set_category_id($form_category_id)
-						->set_content($form_content, $form_allow_bbcode, $form_allow_urls, $form_allow_smilies)
-						->set_excerpt($form_excerpt)
-						->set_meta_title($form_meta_title)
-						->set_meta_description($form_meta_description)
+						->set_excerpt($encoded_excerpt)
+						->set_meta_title($encoded_meta_title)
+						->set_meta_description($encoded_meta_description)
 						->set_status($form_status)
 						->set_published_time($published_timestamp)
 						->set_sticky((bool) $form_sticky)
@@ -535,7 +593,13 @@ class acp
 		if (confirm_box(true))
 		{
 			$title = $post->get_title();
-			$this->comment_operator->delete_comments_by_post($post_id);
+			$comment_ids = $this->comment_operator->delete_comments_by_post($post_id);
+			if (!empty($comment_ids))
+			{
+				$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment', $comment_ids);
+				$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment_reply', $comment_ids);
+			}
+			$this->subscription_operator->delete_by_post($post_id);
 			$this->tag_operator->delete_tags_for_post($post_id);
 			$this->post_operator->delete_post($post_id);
 			$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_ACP_BLOG_POST_DELETED', false, [$title]);
@@ -648,16 +712,23 @@ class acp
 			$form_description = trim($this->request->variable('category_description', '', true));
 			$form_order = $this->request->variable('category_order', 0);
 
+			$encoded_name = utf8_encode_ucr($form_name);
+			$encoded_description = utf8_encode_ucr($form_description);
+
 			if ($form_name === '')
 			{
 				$errors[] = $this->language->lang('ACP_BLOG_ERROR_CATEGORY_NAME_EMPTY');
 			}
+			else if (utf8_strlen($encoded_name) > 255)
+			{
+				$errors[] = $this->language->lang('ACP_BLOG_ERROR_CATEGORY_NAME_TOO_LONG');
+			}
 
 			if (empty($errors))
 			{
-				$category->set_name($form_name)
+				$category->set_name($encoded_name)
 					->set_slug($form_slug)
-					->set_description($form_description)
+					->set_description($encoded_description)
 					->set_order($form_order);
 
 				if ($is_edit)
@@ -776,6 +847,17 @@ class acp
 					$this->comment_operator->approve_comment($comment_id, (int) $this->user->data['user_id']);
 					$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment', [$comment_id]);
 					$post = $this->post_operator->get_post($comment->get_post_id());
+					if ($post)
+					{
+						$this->notification_manager->add_notifications('vinny.blog.notification.type.blog_comment_reply', [
+							'comment_id'	=> $comment_id,
+							'post_id'		=> $post->get_id(),
+							'post_title'	=> $post->get_title(),
+							'post_slug'		=> $post->get_slug(),
+							'author_id'		=> $comment->get_author_id(),
+							'author_name'	=> $comment->get_author_name(),
+						]);
+					}
 					$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_ACP_BLOG_COMMENT_APPROVED', false, [$post ? $post->get_title() : $comment->get_post_id()]);
 
 					trigger_error($this->language->lang('ACP_BLOG_COMMENT_APPROVED') . adm_back_link($back_url));
@@ -803,6 +885,7 @@ class acp
 				{
 					$this->comment_operator->reject_comment($comment_id, (int) $this->user->data['user_id']);
 					$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment', [$comment_id]);
+					$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment_reply', [$comment_id]);
 					$post = $this->post_operator->get_post($comment->get_post_id());
 					$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_ACP_BLOG_COMMENT_REJECTED', false, [$post ? $post->get_title() : $comment->get_post_id()]);
 
@@ -832,6 +915,7 @@ class acp
 					$post = $this->post_operator->get_post($comment->get_post_id());
 					$this->comment_operator->delete_comment($comment_id);
 					$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment', [$comment_id]);
+					$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment_reply', [$comment_id]);
 					$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_ACP_BLOG_COMMENT_DELETED', false, [$post ? $post->get_title() : $comment->get_post_id()]);
 
 					trigger_error($this->language->lang('ACP_BLOG_COMMENT_DELETED') . adm_back_link($back_url));

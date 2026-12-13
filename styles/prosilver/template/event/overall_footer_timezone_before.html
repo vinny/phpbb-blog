@@ -1,0 +1,7 @@
+{% if U_VINNY_BLOG_SUBSCRIBE and not S_IS_BOT %}
+	<li data-last-responsive="true">
+		<a href="{{ U_VINNY_BLOG_SUBSCRIBE }}" title="{{ S_VINNY_BLOG_SUBSCRIBE_TITLE }}" data-ajax="toggle_link" data-toggle-class="icon {{ not S_VINNY_BLOG_SUBSCRIBED ? 'fa-check-square-o' : 'fa-square-o' }} fa-fw" data-toggle-text="{{ S_VINNY_BLOG_SUBSCRIBE_TOGGLE }}" data-toggle-url="{{ U_VINNY_BLOG_SUBSCRIBE_TOGGLE }}">
+			<i class="icon {{ S_VINNY_BLOG_SUBSCRIBED ? 'fa-check-square-o' : 'fa-square-o' }} fa-fw" aria-hidden="true"></i><span>{{ S_VINNY_BLOG_SUBSCRIBE_TITLE }}</span>
+		</a>
+	</li>
+{% endif %}

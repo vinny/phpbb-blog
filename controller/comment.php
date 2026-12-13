@@ -28,6 +28,7 @@ use vinny\blog\entity\comment as comment_entity;
 use vinny\blog\ext;
 use vinny\blog\operator\comment as comment_operator;
 use vinny\blog\operator\post as post_operator;
+use vinny\blog\operator\subscription as subscription_operator;
 
 /**
 * Blog comment controller
@@ -70,6 +71,9 @@ class comment
 	/** @var comment_operator */
 	protected $comment_operator;
 
+	/** @var subscription_operator */
+	protected $subscription_operator;
+
 	/**
 	* Constructor
 	*
@@ -85,6 +89,7 @@ class comment
 	* @param ContainerInterface $container
 	* @param post_operator $post_operator
 	* @param comment_operator $comment_operator
+	* @param subscription_operator $subscription_operator
 	*/
 	public function __construct(
 		auth $auth,
@@ -98,7 +103,8 @@ class comment
 		user $user,
 		ContainerInterface $container,
 		post_operator $post_operator,
-		comment_operator $comment_operator
+		comment_operator $comment_operator,
+		subscription_operator $subscription_operator
 	)
 	{
 		$this->auth = $auth;
@@ -113,6 +119,7 @@ class comment
 		$this->container = $container;
 		$this->post_operator = $post_operator;
 		$this->comment_operator = $comment_operator;
+		$this->subscription_operator = $subscription_operator;
 	}
 
 	/**
@@ -193,6 +200,12 @@ class comment
 			->set_text($comment_text, true, true, true)
 			->set_status($status);
 
+		$parse_warnings = $comment->get_parse_warnings();
+		if (!empty($parse_warnings))
+		{
+			throw new http_exception(400, implode('<br />', $parse_warnings));
+		}
+
 		if (!$needs_approval)
 		{
 			$comment->set_approved_by((int) $this->user->data['user_id']);
@@ -200,16 +213,31 @@ class comment
 
 		$this->comment_operator->add_comment($comment);
 
+		if ($this->request->is_set_post('blog_notify'))
+		{
+			$this->subscription_operator->subscribe($post->get_id(), (int) $this->user->data['user_id']);
+		}
+		else
+		{
+			$this->subscription_operator->unsubscribe($post->get_id(), (int) $this->user->data['user_id']);
+		}
+
+		$notification_data = [
+			'comment_id'	=> $comment->get_id(),
+			'post_id'		=> $post->get_id(),
+			'post_title'	=> $post->get_title(),
+			'post_slug'		=> $post->get_slug(),
+			'author_id'		=> $comment->get_author_id(),
+			'author_name'	=> $comment->get_author_name(),
+		];
+
 		if ($needs_approval)
 		{
-			$this->notification_manager->add_notifications('vinny.blog.notification.type.blog_comment', [
-				'comment_id'	=> $comment->get_id(),
-				'post_id'		=> $post->get_id(),
-				'post_title'	=> $post->get_title(),
-				'post_slug'		=> $post->get_slug(),
-				'author_id'		=> $comment->get_author_id(),
-				'author_name'	=> $comment->get_author_name(),
-			]);
+			$this->notification_manager->add_notifications('vinny.blog.notification.type.blog_comment', $notification_data);
+		}
+		else
+		{
+			$this->notification_manager->add_notifications('vinny.blog.notification.type.blog_comment_reply', $notification_data);
 		}
 
 		$post_url = $this->helper->route('vinny_blog_post', ['slug' => $post->get_slug()]) . '#comments';
@@ -269,6 +297,17 @@ class comment
 				case 'approve':
 					$this->comment_operator->approve_comment($comment_id, (int) $this->user->data['user_id']);
 					$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment', [$comment_id]);
+					if ($post)
+					{
+						$this->notification_manager->add_notifications('vinny.blog.notification.type.blog_comment_reply', [
+							'comment_id'	=> $comment_id,
+							'post_id'		=> $post->get_id(),
+							'post_title'	=> $post->get_title(),
+							'post_slug'		=> $post->get_slug(),
+							'author_id'		=> $comment->get_author_id(),
+							'author_name'	=> $comment->get_author_name(),
+						]);
+					}
 					$this->log->add('mod', $this->user->data['user_id'], $this->user->ip, 'LOG_BLOG_COMMENT_APPROVED', false, [$post ? $post->get_title() : $comment->get_post_id()]);
 					$message_key = 'BLOG_COMMENT_APPROVED';
 					$ajax_key = 'BLOG_COMMENT_APPROVED_AJAX';
@@ -277,6 +316,7 @@ class comment
 				case 'reject':
 					$this->comment_operator->reject_comment($comment_id, (int) $this->user->data['user_id']);
 					$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment', [$comment_id]);
+					$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment_reply', [$comment_id]);
 					$this->log->add('mod', $this->user->data['user_id'], $this->user->ip, 'LOG_BLOG_COMMENT_REJECTED', false, [$post ? $post->get_title() : $comment->get_post_id()]);
 					$message_key = 'BLOG_COMMENT_REJECTED';
 					$ajax_key = 'BLOG_COMMENT_REJECTED_AJAX';
@@ -285,6 +325,7 @@ class comment
 				case 'delete':
 					$this->comment_operator->delete_comment($comment_id);
 					$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment', [$comment_id]);
+					$this->notification_manager->delete_notifications('vinny.blog.notification.type.blog_comment_reply', [$comment_id]);
 					$this->log->add('mod', $this->user->data['user_id'], $this->user->ip, 'LOG_BLOG_COMMENT_DELETED', false, [$post ? $post->get_title() : $comment->get_post_id()]);
 					$message_key = 'BLOG_COMMENT_DELETED';
 					$ajax_key = 'BLOG_COMMENT_DELETED_AJAX';
@@ -370,6 +411,11 @@ class comment
 		$form_key = 'vinny_blog_report_comment';
 		add_form_key($form_key);
 
+		if ($this->request->is_set_post('cancel'))
+		{
+			return new RedirectResponse($post_url);
+		}
+
 		if ($this->request->is_set_post('submit'))
 		{
 			if (!check_form_key($form_key))
@@ -377,7 +423,11 @@ class comment
 				throw new http_exception(400, 'FORM_INVALID');
 			}
 
-			$reason = trim($this->request->variable('report_reason', '', true));
+			$reason = utf8_encode_ucr(trim($this->request->variable('report_reason', '', true)));
+			if (utf8_strlen($reason) > 255)
+			{
+				throw new http_exception(400, 'BLOG_REPORT_REASON_TOO_LONG');
+			}
 			$this->comment_operator->report_comment($comment_id, (int) $this->user->data['user_id'], $reason);
 
 			meta_refresh(3, $post_url);
@@ -393,10 +443,81 @@ class comment
 			'POST_TITLE'		=> $post->get_title(),
 			'COMMENT_TEXT'		=> $comment->get_text_for_display(),
 			'U_ACTION'			=> $this->helper->route('vinny_blog_comment_report', ['id' => $comment_id]),
-			'U_CANCEL'			=> $post_url,
 		]);
 
 		return $this->helper->render('@vinny_blog/blog_comment_report.html', $this->language->lang('BLOG_REPORT_COMMENT'));
+	}
+
+	/**
+	* Toggle subscription to new comments on a blog post (AJAX or standard link).
+	*
+	* @param string $slug
+	* @throws http_exception
+	* @return Response
+	*/
+	public function subscribe($slug)
+	{
+		if (empty($this->config['vinny_blog_enabled']))
+		{
+			throw new http_exception(404, 'BLOG_DISABLED');
+		}
+
+		if (empty($this->user->data['is_registered']) || !empty($this->user->data['is_bot']) || !$this->auth->acl_get('u_blog_view'))
+		{
+			throw new http_exception(403, 'BLOG_NO_PERMISSION');
+		}
+
+		$post = $this->post_operator->get_post_by_slug($slug);
+		if (!$post || !$post->is_published() || ($post->get_published_time() > time()))
+		{
+			throw new http_exception(404, 'BLOG_POST_NOT_FOUND');
+		}
+
+		if (empty($this->config['vinny_blog_comments_enabled']) || !$post->are_comments_enabled())
+		{
+			throw new http_exception(403, 'BLOG_COMMENTS_DISABLED');
+		}
+
+		$action = $this->request->variable('action', '');
+		if (!in_array($action, ['subscribe', 'unsubscribe'], true))
+		{
+			throw new http_exception(400, 'BLOG_INVALID_ACTION');
+		}
+
+		if (!check_link_hash($this->request->variable('hash', ''), 'vinny_blog_subscribe_' . $post->get_id()))
+		{
+			throw new http_exception(400, 'FORM_INVALID');
+		}
+
+		$user_id = (int) $this->user->data['user_id'];
+		if ($action === 'subscribe')
+		{
+			$this->subscription_operator->subscribe($post->get_id(), $user_id);
+			$message_key = 'BLOG_POST_SUBSCRIBED';
+			$ajax_key = 'BLOG_POST_SUBSCRIBED_AJAX';
+		}
+		else
+		{
+			$this->subscription_operator->unsubscribe($post->get_id(), $user_id);
+			$message_key = 'BLOG_POST_UNSUBSCRIBED';
+			$ajax_key = 'BLOG_POST_UNSUBSCRIBED_AJAX';
+		}
+
+		if ($this->request->is_ajax())
+		{
+			return new JsonResponse([
+				'MESSAGE_TITLE'	=> $this->language->lang('INFORMATION'),
+				'MESSAGE_TEXT'	=> $this->language->lang($ajax_key),
+			]);
+		}
+
+		$post_url = $this->helper->route('vinny_blog_post', ['slug' => $post->get_slug()]);
+		meta_refresh(3, $post_url);
+
+		return $this->helper->message($message_key, [
+			'<a href="' . $post_url . '">',
+			'</a>',
+		]);
 	}
 
 	/**

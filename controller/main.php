@@ -27,6 +27,7 @@ use vinny\blog\ext;
 use vinny\blog\operator\category as category_operator;
 use vinny\blog\operator\comment as comment_operator;
 use vinny\blog\operator\post as post_operator;
+use vinny\blog\operator\subscription as subscription_operator;
 use vinny\blog\operator\tag as tag_operator;
 use vinny\blog\service\seo as seo_service;
 use vinny\blog\service\view_counter;
@@ -75,6 +76,9 @@ class main
 	/** @var tag_operator */
 	protected $tag_operator;
 
+	/** @var subscription_operator */
+	protected $subscription_operator;
+
 	/** @var seo_service */
 	protected $seo_service;
 
@@ -103,6 +107,7 @@ class main
 	* @param category_operator $category_operator
 	* @param comment_operator $comment_operator
 	* @param tag_operator $tag_operator
+	* @param subscription_operator $subscription_operator
 	* @param seo_service $seo_service
 	* @param view_counter $view_counter
 	* @param string $root_path
@@ -122,6 +127,7 @@ class main
 		category_operator $category_operator,
 		comment_operator $comment_operator,
 		tag_operator $tag_operator,
+		subscription_operator $subscription_operator,
 		seo_service $seo_service,
 		view_counter $view_counter,
 		$root_path,
@@ -141,6 +147,7 @@ class main
 		$this->category_operator = $category_operator;
 		$this->comment_operator = $comment_operator;
 		$this->tag_operator = $tag_operator;
+		$this->subscription_operator = $subscription_operator;
 		$this->seo_service = $seo_service;
 		$this->view_counter = $view_counter;
 		$this->root_path = $root_path;
@@ -424,8 +431,11 @@ class main
 					$preview_text = $comment_draft;
 					$uid = $bitfield = '';
 					$options = 0;
-					generate_text_for_storage($preview_text, $uid, $bitfield, $options, true, true, true);
-					$comment_preview = generate_text_for_display($preview_text, $uid, $bitfield, $options);
+					$preview_warnings = generate_text_for_storage($preview_text, $uid, $bitfield, $options, true, true, true);
+					if (empty($preview_warnings))
+					{
+						$comment_preview = generate_text_for_display($preview_text, $uid, $bitfield, $options);
+					}
 				}
 			}
 
@@ -450,8 +460,29 @@ class main
 
 		$adjacent = $this->post_operator->get_adjacent_posts($post);
 
+		$can_subscribe = !empty($this->user->data['is_registered'])
+			&& empty($this->user->data['is_bot'])
+			&& $post->is_published()
+			&& !$is_scheduled
+			&& $comments_enabled;
+		$is_subscribed = $can_subscribe
+			? $this->subscription_operator->is_subscribed($post->get_id(), (int) $this->user->data['user_id'])
+			: false;
+		$subscribe_hash = $can_subscribe ? generate_link_hash('vinny_blog_subscribe_' . $post->get_id()) : '';
+		$u_subscribe_on = $can_subscribe
+			? $this->helper->route('vinny_blog_subscribe', ['slug' => $post->get_slug(), 'action' => 'subscribe', 'hash' => $subscribe_hash])
+			: '';
+		$u_subscribe_off = $can_subscribe
+			? $this->helper->route('vinny_blog_subscribe', ['slug' => $post->get_slug(), 'action' => 'unsubscribe', 'hash' => $subscribe_hash])
+			: '';
+
 		$this->template->assign_vars(array_merge($seo_meta, [
-			'S_VINNY_BLOG_PAGE'			=> true,
+			'S_VINNY_BLOG_PAGE'				=> true,
+			'S_VINNY_BLOG_SUBSCRIBED'		=> $is_subscribed,
+			'U_VINNY_BLOG_SUBSCRIBE'		=> $can_subscribe ? ($is_subscribed ? $u_subscribe_off : $u_subscribe_on) : '',
+			'U_VINNY_BLOG_SUBSCRIBE_TOGGLE'	=> $can_subscribe ? ($is_subscribed ? $u_subscribe_on : $u_subscribe_off) : '',
+			'S_VINNY_BLOG_SUBSCRIBE_TITLE'	=> $is_subscribed ? $this->language->lang('BLOG_UNSUBSCRIBE_POST') : $this->language->lang('BLOG_SUBSCRIBE_POST'),
+			'S_VINNY_BLOG_SUBSCRIBE_TOGGLE'	=> $is_subscribed ? $this->language->lang('BLOG_SUBSCRIBE_POST') : $this->language->lang('BLOG_UNSUBSCRIBE_POST'),
 			'BLOG_TITLE'				=> $blog_title,
 			'POST_ID'					=> $post->get_id(),
 			'POST_TITLE'				=> $post->get_title(),
@@ -517,8 +548,8 @@ class main
 	* @return Response
 	*/
 	protected function render_post_list(
-		category_entity $active_category = null,
-		tag_entity $active_tag = null,
+		?category_entity $active_category = null,
+		?tag_entity $active_tag = null,
 		$archive_year = 0,
 		$archive_month = 0,
 		$archive_day = 0,

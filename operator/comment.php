@@ -232,16 +232,34 @@ class comment
 	}
 
 	/**
-	* Delete all comments belonging to a post.
+	* Delete all comments belonging to a post and return their IDs.
 	*
 	* @param int $post_id
-	* @return void
+	* @return int[]
 	*/
 	public function delete_comments_by_post($post_id)
 	{
-		$sql = 'DELETE FROM ' . $this->comments_table . '
-			WHERE post_id = ' . (int) $post_id;
-		$this->db->sql_query($sql);
+		$post_id = (int) $post_id;
+		$comment_ids = [];
+
+		$sql = 'SELECT comment_id
+			FROM ' . $this->comments_table . '
+			WHERE post_id = ' . $post_id;
+		$result = $this->db->sql_query($sql);
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$comment_ids[] = (int) $row['comment_id'];
+		}
+		$this->db->sql_freeresult($result);
+
+		if (!empty($comment_ids))
+		{
+			$sql = 'DELETE FROM ' . $this->comments_table . '
+				WHERE post_id = ' . $post_id;
+			$this->db->sql_query($sql);
+		}
+
+		return $comment_ids;
 	}
 
 	/**

@@ -67,6 +67,12 @@ vinny_blog_comment_add:
     requirements:
         slug: '[a-z0-9-]+'
 
+vinny_blog_subscribe:
+    path: /blog/{slug}/subscribe
+    defaults: { _controller: vinny.blog.controller.comment:subscribe }
+    requirements:
+        slug: '[a-z0-9-]+'
+
 vinny_blog_post:
     path: /blog/{slug}
     defaults: { _controller: vinny.blog.controller.main:view }

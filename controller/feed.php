@@ -288,7 +288,9 @@ class feed
 	*/
 	protected function escape_xml($value)
 	{
-		return htmlspecialchars((string) $value, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+		$decoded = html_entity_decode((string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+		return htmlspecialchars($decoded, ENT_XML1 | ENT_QUOTES, 'UTF-8');
 	}
 
 	/**

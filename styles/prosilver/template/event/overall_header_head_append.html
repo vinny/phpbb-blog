@@ -11,7 +11,7 @@
 	{% endif %}
 	{% if OG_TITLE %}
 		<meta property="og:type" content="{{ OG_TYPE }}" />
-		<meta property="og:title" content="{{ OG_TITLE }}" />
+		<meta property="og:title" content="{{ OG_TITLE|e('html') }}" />
 		{% if OG_DESCRIPTION %}
 			<meta property="og:description" content="{{ OG_DESCRIPTION|e('html') }}" />
 		{% endif %}
@@ -19,7 +19,7 @@
 			<meta property="og:url" content="{{ OG_URL|e('html') }}" />
 		{% endif %}
 		{% if OG_SITE_NAME %}
-			<meta property="og:site_name" content="{{ OG_SITE_NAME }}" />
+			<meta property="og:site_name" content="{{ OG_SITE_NAME|e('html') }}" />
 		{% endif %}
 	{% endif %}
 	{% if U_BLOG_FEED_RSS %}

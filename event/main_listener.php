@@ -21,6 +21,7 @@ use phpbb\user_loader;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use vinny\blog\operator\category as category_operator;
 use vinny\blog\operator\post as post_operator;
+use vinny\blog\operator\subscription as subscription_operator;
 
 /**
 * Blog event listener
@@ -54,6 +55,9 @@ class main_listener implements EventSubscriberInterface
 	/** @var category_operator */
 	protected $category_operator;
 
+	/** @var subscription_operator */
+	protected $subscription_operator;
+
 	/** @var string */
 	protected $php_ext;
 
@@ -69,6 +73,7 @@ class main_listener implements EventSubscriberInterface
 	* @param user_loader $user_loader
 	* @param post_operator $post_operator
 	* @param category_operator $category_operator
+	* @param subscription_operator $subscription_operator
 	* @param string $php_ext
 	*/
 	public function __construct(
@@ -81,6 +86,7 @@ class main_listener implements EventSubscriberInterface
 		user_loader $user_loader,
 		post_operator $post_operator,
 		category_operator $category_operator,
+		subscription_operator $subscription_operator,
 		$php_ext
 	)
 	{
@@ -93,6 +99,7 @@ class main_listener implements EventSubscriberInterface
 		$this->user_loader = $user_loader;
 		$this->post_operator = $post_operator;
 		$this->category_operator = $category_operator;
+		$this->subscription_operator = $subscription_operator;
 		$this->php_ext = $php_ext;
 	}
 
@@ -107,6 +114,7 @@ class main_listener implements EventSubscriberInterface
 			'core.permissions'						=> 'add_permissions',
 			'core.viewonline_overwrite_location'	=> 'add_viewonline_location',
 			'core.index_modify_page_title'			=> 'display_index_latest_posts',
+			'core.delete_user_after'				=> 'delete_user_subscriptions',
 		];
 	}
 
@@ -229,5 +237,19 @@ class main_listener implements EventSubscriberInterface
 		}
 
 		$this->template->assign_vars(['S_VINNY_BLOG_INDEX_BLOCK' => true]);
+	}
+
+	/**
+	* Remove blog post subscriptions when users are deleted.
+	*
+	* @param data $event
+	* @return void
+	*/
+	public function delete_user_subscriptions(data $event)
+	{
+		if (!empty($event['user_ids']))
+		{
+			$this->subscription_operator->delete_by_users((array) $event['user_ids']);
+		}
 	}
 }

@@ -86,15 +86,18 @@ class tag_test extends \phpbb_test_case
 	{
 		$this->db->method('sql_query')->willReturn('res');
 		$this->db->method('sql_escape')->willReturnArgument(0);
+		$this->db->method('sql_in_set')->willReturn('pt.tag_id IN (1, 3)');
 		$this->db->method('sql_build_array')->willReturn('(cols) VALUES (vals)');
 		$this->db->method('sql_nextid')->willReturn(3);
-		$this->db->method('sql_fetchfield')->willReturn(1);
 		$this->db->expects($this->once())->method('sql_multi_insert');
 		$this->db->method('sql_fetchrow')->willReturnOnConsecutiveCalls(
 			['tag_id' => 1],
 			false,
 			false,
+			['tag_id' => 3, 'total' => 1],
+			false,
 			['tag_id' => 3],
+			false,
 			false
 		);
 

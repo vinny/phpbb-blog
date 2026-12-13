@@ -193,7 +193,12 @@ class tag
 			$slug = substr(post::slugify($name), 0, 100);
 			if ($name !== '' && $slug !== '')
 			{
-				$clean_names[$slug] = substr($name, 0, 100);
+				$encoded = utf8_encode_ucr($name);
+				if (utf8_strlen($encoded) > 100)
+				{
+					$encoded = utf8_substr($encoded, 0, 100);
+				}
+				$clean_names[$slug] = $encoded;
 			}
 		}
 
@@ -298,7 +303,7 @@ class tag
 				AND pt2.post_id <> ' . $post_id . '
 				AND p.post_status = ' . ext::POST_STATUS_PUBLISHED . '
 				AND p.post_published <= ' . $now . '
-			GROUP BY pt2.post_id
+			GROUP BY pt2.post_id, p.post_published
 			ORDER BY shared_tags DESC, p.post_published DESC';
 		$result = $this->db->sql_query_limit($sql, $limit);
 		while ($row = $this->db->sql_fetchrow($result))
@@ -344,21 +349,27 @@ class tag
 			return;
 		}
 
-		foreach ($tag_ids as $tag_id)
-		{
-			$sql = 'SELECT COUNT(pt.post_id) AS total
-				FROM ' . $this->post_tags_table . ' pt
-				INNER JOIN ' . $this->posts_table . ' p
-					ON p.post_id = pt.post_id
-				WHERE pt.tag_id = ' . $tag_id . '
-					AND p.post_status = ' . ext::POST_STATUS_PUBLISHED;
-			$result = $this->db->sql_query($sql);
-			$total = (int) $this->db->sql_fetchfield('total');
-			$this->db->sql_freeresult($result);
+		$counts = array_fill_keys($tag_ids, 0);
 
+		$sql = 'SELECT pt.tag_id, COUNT(pt.post_id) AS total
+			FROM ' . $this->post_tags_table . ' pt
+			INNER JOIN ' . $this->posts_table . ' p
+				ON p.post_id = pt.post_id
+			WHERE ' . $this->db->sql_in_set('pt.tag_id', $tag_ids) . '
+				AND p.post_status = ' . ext::POST_STATUS_PUBLISHED . '
+			GROUP BY pt.tag_id';
+		$result = $this->db->sql_query($sql);
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$counts[(int) $row['tag_id']] = (int) $row['total'];
+		}
+		$this->db->sql_freeresult($result);
+
+		foreach ($counts as $tag_id => $total)
+		{
 			$sql = 'UPDATE ' . $this->tags_table . '
-				SET post_count = ' . $total . '
-				WHERE tag_id = ' . $tag_id;
+				SET post_count = ' . (int) $total . '
+				WHERE tag_id = ' . (int) $tag_id;
 			$this->db->sql_query($sql);
 		}
 

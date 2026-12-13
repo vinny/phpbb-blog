@@ -27,6 +27,9 @@ class comment
 	/** @var array */
 	protected $data = [];
 
+	/** @var array */
+	protected $parse_warnings = [];
+
 	/**
 	* Constructor
 	*
@@ -212,14 +215,27 @@ class comment
 		$uid = $bitfield = '';
 		$options = 0;
 
-		generate_text_for_storage($parsed, $uid, $bitfield, $options, $allow_bbcode, $allow_urls, $allow_smilies);
+		$this->parse_warnings = generate_text_for_storage($parsed, $uid, $bitfield, $options, $allow_bbcode, $allow_urls, $allow_smilies);
 
-		$this->data['comment_text'] = $parsed;
-		$this->data['bbcode_uid'] = $uid;
-		$this->data['bbcode_bitfield'] = $bitfield;
-		$this->data['bbcode_options'] = (int) $options;
+		if (empty($this->parse_warnings))
+		{
+			$this->data['comment_text'] = $parsed;
+			$this->data['bbcode_uid'] = $uid;
+			$this->data['bbcode_bitfield'] = $bitfield;
+			$this->data['bbcode_options'] = (int) $options;
+		}
 
 		return $this;
+	}
+
+	/**
+	* Return any warnings returned by generate_text_for_storage().
+	*
+	* @return array
+	*/
+	public function get_parse_warnings()
+	{
+		return $this->parse_warnings;
 	}
 
 	/**
@@ -365,7 +381,7 @@ class comment
 
 	public function set_report_reason($reason)
 	{
-		$this->data['report_reason'] = substr(trim((string) $reason), 0, 255);
+		$this->data['report_reason'] = utf8_substr(trim((string) $reason), 0, 255);
 
 		return $this;
 	}

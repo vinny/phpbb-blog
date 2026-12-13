@@ -23,6 +23,7 @@ use vinny\blog\entity\post;
 use vinny\blog\event\main_listener;
 use vinny\blog\operator\category as category_operator;
 use vinny\blog\operator\post as post_operator;
+use vinny\blog\operator\subscription as subscription_operator;
 
 class main_listener_test extends \phpbb_test_case
 {
@@ -53,6 +54,9 @@ class main_listener_test extends \phpbb_test_case
 	/** @var \PHPUnit\Framework\MockObject\MockObject */
 	protected $category_operator;
 
+	/** @var \PHPUnit\Framework\MockObject\MockObject */
+	protected $subscription_operator;
+
 	/** @var main_listener */
 	protected $listener;
 
@@ -74,6 +78,7 @@ class main_listener_test extends \phpbb_test_case
 		$this->user_loader = $this->getMockBuilder(user_loader::class)->disableOriginalConstructor()->getMock();
 		$this->post_operator = $this->getMockBuilder(post_operator::class)->disableOriginalConstructor()->getMock();
 		$this->category_operator = $this->getMockBuilder(category_operator::class)->disableOriginalConstructor()->getMock();
+		$this->subscription_operator = $this->getMockBuilder(subscription_operator::class)->disableOriginalConstructor()->getMock();
 
 		$this->listener = new main_listener(
 			$this->auth,
@@ -85,6 +90,7 @@ class main_listener_test extends \phpbb_test_case
 			$this->user_loader,
 			$this->post_operator,
 			$this->category_operator,
+			$this->subscription_operator,
 			'php'
 		);
 	}
@@ -97,6 +103,7 @@ class main_listener_test extends \phpbb_test_case
 		$this->assertArrayHasKey('core.permissions', $events);
 		$this->assertArrayHasKey('core.viewonline_overwrite_location', $events);
 		$this->assertArrayHasKey('core.index_modify_page_title', $events);
+		$this->assertArrayHasKey('core.delete_user_after', $events);
 	}
 
 	public function test_load_language_on_setup()
@@ -190,5 +197,15 @@ class main_listener_test extends \phpbb_test_case
 		$this->template->expects($this->once())->method('assign_vars')->with(['S_VINNY_BLOG_INDEX_BLOCK' => true]);
 
 		$this->listener->display_index_latest_posts();
+	}
+
+	public function test_delete_user_subscriptions()
+	{
+		$this->subscription_operator->expects($this->once())
+			->method('delete_by_users')
+			->with([5, 9]);
+
+		$event = new data(['user_ids' => [5, 9]]);
+		$this->listener->delete_user_subscriptions($event);
 	}
 }

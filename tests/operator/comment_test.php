@@ -97,6 +97,8 @@ class comment_test extends \phpbb_test_case
 			$row,
 			false,
 			$row,
+			false,
+			['comment_id' => 9],
 			false
 		);
 

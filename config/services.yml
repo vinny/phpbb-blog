@@ -68,6 +68,12 @@ services:
             - '%vinny.blog.tables.post_tags%'
             - '%vinny.blog.tables.posts%'
 
+    vinny.blog.operator.subscription:
+        class: vinny\blog\operator\subscription
+        arguments:
+            - '@dbal.conn'
+            - '%vinny.blog.tables.subscriptions%'
+
     vinny.blog.service.seo:
         class: vinny\blog\service\seo
 
@@ -89,6 +95,17 @@ services:
             - ['set_helper', ['@controller.helper']]
             - ['set_user_loader', ['@user_loader']]
 
+    vinny.blog.notification.type.blog_comment_reply:
+        class: vinny\blog\notification\type\blog_comment_reply
+        shared: false
+        parent: notification.type.base
+        tags:
+            - { name: notification.type }
+        calls:
+            - ['set_helper', ['@controller.helper']]
+            - ['set_user_loader', ['@user_loader']]
+            - ['set_subscription_operator', ['@vinny.blog.operator.subscription']]
+
     vinny.blog.controller.main:
         class: vinny\blog\controller\main
         arguments:
@@ -105,6 +122,7 @@ services:
             - '@vinny.blog.operator.category'
             - '@vinny.blog.operator.comment'
             - '@vinny.blog.operator.tag'
+            - '@vinny.blog.operator.subscription'
             - '@vinny.blog.service.seo'
             - '@vinny.blog.service.view_counter'
             - '%core.root_path%'
@@ -125,6 +143,7 @@ services:
             - '@service_container'
             - '@vinny.blog.operator.post'
             - '@vinny.blog.operator.comment'
+            - '@vinny.blog.operator.subscription'
 
     vinny.blog.controller.feed:
         class: vinny\blog\controller\feed
@@ -155,6 +174,7 @@ services:
             - '@vinny.blog.operator.category'
             - '@vinny.blog.operator.comment'
             - '@vinny.blog.operator.tag'
+            - '@vinny.blog.operator.subscription'
             - '%core.root_path%'
             - '%core.php_ext%'
 
@@ -170,6 +190,7 @@ services:
             - '@user_loader'
             - '@vinny.blog.operator.post'
             - '@vinny.blog.operator.category'
+            - '@vinny.blog.operator.subscription'
             - '%core.php_ext%'
         tags:
             - { name: event.listener }

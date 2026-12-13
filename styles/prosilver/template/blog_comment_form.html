@@ -30,6 +30,12 @@
 				<input type="submit" name="submit" value="{{ lang('BLOG_SUBMIT_COMMENT') }}" class="button1" />
 				{{ S_FORM_TOKEN }}
 			</fieldset>
+
+			<fieldset class="fields1 vinny-blog-comment-options">
+				<div>
+					<label for="blog_notify"><input type="checkbox" name="blog_notify" id="blog_notify" value="1"{% if S_VINNY_BLOG_SUBSCRIBED %} checked="checked"{% endif %} /> {{ lang('BLOG_NOTIFY_COMMENTS') }}</label>
+				</div>
+			</fieldset>
 		</form>
 	</div>
 </div>

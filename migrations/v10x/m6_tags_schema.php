@@ -39,7 +39,7 @@ class m6_tags_schema extends \phpbb\db\migration\migration
 				$this->table_prefix . 'blog_tags' => [
 					'COLUMNS' => [
 						'tag_id'		=> ['UINT', null, 'auto_increment'],
-						'tag_name'		=> ['VCHAR:100', ''],
+						'tag_name'		=> ['VCHAR_UNI:100', ''],
 						'tag_slug'		=> ['VCHAR:100', ''],
 						'post_count'	=> ['UINT', 0],
 					],
