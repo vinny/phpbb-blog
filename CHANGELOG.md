@@ -7,12 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0-a2] - 2026-12-26
+
 ### Added
 - Post comment subscriptions (`m7_subscriptions_schema`, `operator\subscription`, AJAX `toggle_link` in the footer navbar on post pages, and notification checkbox in the comment form).
 - Native phpBB notification type (`blog_comment_reply`) alerting subscribed users when approved comments are posted, with automatic cleanup when comments, posts, or users are deleted.
 - PHPStan (level 5) and Twigcs checks in GitHub Actions (`.github/workflows/tests.yml`, `phpstan.neon.dist`, `.twig_cs.dist`), plus expanded unit and functional test suites with Codecov reporting.
+- Clear-filter link (`View all posts`) on filtered blog listings and a dedicated empty-search message showing the searched query.
 
 ### Changed
+- Refactored `styles/all/theme/blog.css` with `:root` custom properties, theme-adaptive borders, `overflow-x: clip`, responsive `minmax(0, 1fr)` grid sizing, `:focus-visible` outlines, and `prefers-reduced-motion` support.
+- Replaced bullet-separated post metadata with flex-spaced items, moved reading time and comment count into a dedicated post card footer alongside the Read more button, improved article line-height and responsive image sizing, and unnested preview cards in the comment and report forms.
 - Initial data migration (`m2_initial_data`) now leaves `vinny_blog_title` empty so it falls back to the `BLOG` language string until customized in the ACP, and creates the default category from the `BLOG_DEFAULT_CATEGORY` language string.
 - Updated user-facing schema columns to `VCHAR_UNI` and `MTEXT_UNI` for Unicode compatibility across MySQL, PostgreSQL, SQL Server, and Oracle.
 - Matched the comment report form’s Cancel button to Prosilver’s `report_body.html` layout and removed the redundant icon before comment authors.

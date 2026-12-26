@@ -731,6 +731,7 @@ class main
 			'BLOG_HEADING'				=> $heading,
 			'BLOG_SUB_DESCRIPTION'		=> $sub_desc,
 			'S_IS_FILTERED'				=> ($active_category !== null || $active_tag !== null || $archive_year > 0 || $search_query !== ''),
+			'S_IS_SEARCH'				=> ($search_query !== ''),
 			'TOTAL_POSTS'				=> $this->language->lang('BLOG_TOTAL_POSTS', $total_posts),
 			'PAGE_NUMBER'				=> $this->pagination->on_page($total_posts, $limit, $start),
 			'U_BLOG_INDEX'				=> $this->helper->route('vinny_blog_index'),

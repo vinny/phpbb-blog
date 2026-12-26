@@ -1,18 +1,18 @@
+{% if S_COMMENT_PREVIEW %}
+	<div id="comment-preview" class="post bg1">
+		<div class="inner">
+			<h3>{{ lang('PREVIEW') }}</h3>
+			<div class="content">{{ COMMENT_PREVIEW|raw }}</div>
+		</div>
+	</div>
+{% endif %}
+
 <div class="panel vinny-blog-comment-form">
 	<div class="inner">
 		<h3>{{ lang('BLOG_LEAVE_COMMENT') }}</h3>
 
 		{% if S_COMMENT_NEEDS_APPROVAL %}
 			<p class="vinny-blog-comment-notice">{{ lang('BLOG_COMMENT_APPROVAL_NOTICE') }}</p>
-		{% endif %}
-
-		{% if S_COMMENT_PREVIEW %}
-			<div id="comment-preview" class="post bg1">
-				<div class="inner">
-					<h4>{{ lang('PREVIEW') }}</h4>
-					<div class="content">{{ COMMENT_PREVIEW|raw }}</div>
-				</div>
-			</div>
 		{% endif %}
 
 		<form id="postform" method="post" action="{{ U_COMMENT_ACTION }}">

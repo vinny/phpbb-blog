@@ -1,7 +1,14 @@
 {% INCLUDE 'overall_header.html' %}
 
 <div class="vinny-blog-header">
-	<h2 class="forum-title">{{ BLOG_HEADING }}</h2>
+	<div class="vinny-blog-header-bar">
+		<h2 class="forum-title">{{ BLOG_HEADING }}</h2>
+		{% if S_IS_FILTERED %}
+			<a href="{{ U_BLOG_INDEX }}" class="vinny-blog-clear-filter">
+				<i class="icon fa-times-circle fa-fw" aria-hidden="true"></i><span>{{ lang('BLOG_CLEAR_FILTER') }}</span>
+			</a>
+		{% endif %}
+	</div>
 	{% if BLOG_SUB_DESCRIPTION %}
 		<p>{{ BLOG_SUB_DESCRIPTION }}</p>
 	{% endif %}
@@ -29,24 +36,18 @@
 							{% endif %}
 						</h3>
 
-						<p class="author">
-							<i class="icon fa-clock-o fa-fw" aria-hidden="true"></i>
-							{{ post.DATE }}
-							&bull;
-							{{ lang('BLOG_POSTED_BY', post.AUTHOR_FULL)|raw }}
+						<p class="author vinny-blog-meta">
+							<span class="vinny-blog-meta-item">
+								<i class="icon fa-clock-o fa-fw" aria-hidden="true"></i>{{ post.DATE }}
+							</span>
+							<span class="vinny-blog-meta-item">
+								{{ lang('BLOG_POSTED_BY', post.AUTHOR_FULL)|raw }}
+							</span>
 							{% if post.CATEGORY_NAME %}
-								&bull;
-								<a href="{{ post.U_CATEGORY }}">{{ post.CATEGORY_NAME }}</a>
+								<span class="vinny-blog-meta-item">
+									<i class="icon fa-folder-open-o fa-fw" aria-hidden="true"></i><a href="{{ post.U_CATEGORY }}">{{ post.CATEGORY_NAME }}</a>
+								</span>
 							{% endif %}
-							&bull;
-							<i class="icon fa-book fa-fw" aria-hidden="true"></i>
-							{{ post.READING_TIME }}
-							&bull;
-							<i class="icon fa-eye fa-fw" aria-hidden="true"></i>
-							{{ post.VIEWS }}
-							&bull;
-							<i class="icon fa-comments-o fa-fw" aria-hidden="true"></i>
-							{{ post.COMMENT_COUNT }}
 						</p>
 
 						<div class="content">
@@ -55,26 +56,41 @@
 
 						{% if post.tags|length %}
 							<div class="vinny-blog-post-tags">
-								<i class="icon fa-tags fa-fw" aria-hidden="true"></i>
 								{% for tag in post.tags %}
 									<a href="{{ tag.U_TAG }}" class="vinny-blog-tag">{{ tag.NAME }}</a>
 								{% endfor %}
 							</div>
 						{% endif %}
 
-						<p class="vinny-blog-readmore">
-							<a href="{{ post.U_VIEW }}" class="button">
-								<span>{{ lang('BLOG_READ_MORE') }}</span>
-								<i class="icon fa-angle-right fa-fw" aria-hidden="true"></i>
-							</a>
-						</p>
+						<div class="vinny-blog-card-footer">
+							<div class="vinny-blog-card-stats">
+								<span class="vinny-blog-meta-item">
+									<i class="icon fa-book fa-fw" aria-hidden="true"></i>{{ post.READING_TIME }}
+								</span>
+								<span class="vinny-blog-meta-item">
+									<i class="icon fa-comments-o fa-fw" aria-hidden="true"></i>{{ post.COMMENT_COUNT }}
+								</span>
+							</div>
+
+							<p class="vinny-blog-readmore">
+								<a href="{{ post.U_VIEW }}" class="button">
+									<span>{{ lang('BLOG_READ_MORE') }}</span>
+									<i class="icon fa-angle-right fa-fw" aria-hidden="true"></i>
+								</a>
+							</p>
+						</div>
 					</div>
 				</div>
 			</article>
 		{% else %}
 			<div class="panel">
 				<div class="inner">
-					<p>{{ lang('BLOG_NO_POSTS') }}</p>
+					{% if S_IS_SEARCH %}
+						<p>{{ lang('BLOG_SEARCH_NO_RESULTS', BLOG_SEARCH_QUERY) }}</p>
+						<p><a href="{{ U_BLOG_INDEX }}">{{ lang('BLOG_CLEAR_FILTER') }}</a></p>
+					{% else %}
+						<p>{{ lang('BLOG_NO_POSTS') }}</p>
+					{% endif %}
 				</div>
 			</div>
 		{% endfor %}

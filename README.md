@@ -8,7 +8,7 @@
 Blog adds a publishing section to your phpBB board where administrators create and organize posts from the Admin Control Panel.
 
 > [!NOTE]
-> This extension is an alpha pre-release (`1.0.0-a1`). Test it on a local or staging board before using it in production.
+> This extension is an alpha pre-release (`1.0.0-a2`). Test it on a local or staging board before using it in production.
 
 ## Features
 

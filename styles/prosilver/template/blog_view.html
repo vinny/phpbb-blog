@@ -26,24 +26,28 @@
 				{% endif %}
 			</h2>
 
-			<p class="author">
-				<i class="icon fa-clock-o fa-fw" aria-hidden="true"></i>
-				{{ POST_DATE }}
-				&bull;
-				{{ lang('BLOG_POSTED_BY', POST_AUTHOR_FULL)|raw }}
+			<p class="author vinny-blog-meta">
+				<span class="vinny-blog-meta-item">
+					<i class="icon fa-clock-o fa-fw" aria-hidden="true"></i>{{ POST_DATE }}
+				</span>
+				<span class="vinny-blog-meta-item">
+					{{ lang('BLOG_POSTED_BY', POST_AUTHOR_FULL)|raw }}
+				</span>
 				{% if POST_CATEGORY_NAME %}
-					&bull;
-					<a href="{{ U_POST_CATEGORY }}">{{ POST_CATEGORY_NAME }}</a>
+					<span class="vinny-blog-meta-item">
+						<i class="icon fa-folder-open-o fa-fw" aria-hidden="true"></i><a href="{{ U_POST_CATEGORY }}">{{ POST_CATEGORY_NAME }}</a>
+					</span>
 				{% endif %}
-				&bull;
-				<i class="icon fa-book fa-fw" aria-hidden="true"></i>
-				{{ POST_READING_TIME }}
-				&bull;
-				<i class="icon fa-eye fa-fw" aria-hidden="true"></i>
-				{{ POST_VIEWS }}
+				<span class="vinny-blog-meta-item">
+					<i class="icon fa-book fa-fw" aria-hidden="true"></i>{{ POST_READING_TIME }}
+				</span>
+				<span class="vinny-blog-meta-item">
+					<i class="icon fa-eye fa-fw" aria-hidden="true"></i>{{ POST_VIEWS }}
+				</span>
 				{% if POST_UPDATED %}
-					&bull;
-					{{ lang('BLOG_UPDATED_ON', POST_UPDATED) }}
+					<span class="vinny-blog-meta-item">
+						{{ lang('BLOG_UPDATED_ON', POST_UPDATED) }}
+					</span>
 				{% endif %}
 			</p>
 
@@ -53,7 +57,6 @@
 
 			{% if loops.post_tags|length %}
 				<div class="vinny-blog-post-tags">
-					<i class="icon fa-tags fa-fw" aria-hidden="true"></i>
 					{% for tag in loops.post_tags %}
 						<a href="{{ tag.U_TAG }}" class="vinny-blog-tag">{{ tag.NAME }}</a>
 					{% endfor %}

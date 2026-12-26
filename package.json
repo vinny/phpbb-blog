@@ -1,6 +1,6 @@
 {
   "name": "vinny-blog",
-  "version": "1.0.0-a1",
+  "version": "1.0.0-a2",
   "description": "Blog for phpBB - CSS Linting",
   "scripts": {
     "test": "npm run lint:css",
